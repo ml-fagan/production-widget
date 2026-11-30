@@ -81,6 +81,22 @@ function lineLabel(line) {
   return { priced, text: priced ? `${line.amount}${unit ? ` ${unit}` : ""}` : "not priced" };
 }
 
+/**
+ * Money, or a dash — never $0.00 for "nobody has priced it".
+ *
+ * The difference matters more here than anywhere: this is the board the
+ * invoice is raised from, and a line reading nought is a line somebody
+ * invoices for nothing.
+ */
+function asMoney(n) {
+  if (n == null || !Number.isFinite(Number(n))) return "—";
+  return Number(n).toLocaleString("en-AU", {
+    style: "currency",
+    currency: "AUD",
+    maximumFractionDigits: 2,
+  });
+}
+
 export default function InvoicingPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -1123,11 +1139,41 @@ export default function InvoicingPage() {
                     <span style={{ color: BRAND.amber }}>No products or materials entered yet.</span>
                   ) : (
                     <table style={{ borderCollapse: "collapse", fontSize: 13 }}>
+                      {/*
+                        What Veronica needs, in the order she needs it: the
+                        client's code for the item, what Decor Systems makes,
+                        how much of it, the rate off the project sheet and
+                        what that comes to.
+
+                        The header exists because of the two code columns.
+                        One unlabelled column of codes was readable; two are
+                        not, and TMC-01 beside CFC4 with nothing saying which
+                        is which is worse than either alone.
+                      */}
+                      <thead>
+                        <tr style={{ color: BRAND.sub, fontSize: 10.5, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Item code</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Product</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Description</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Qty</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Charge on</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Rate</th>
+                          <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Price</th>
+                          <th style={{ textAlign: "left", padding: "0 0 3px", fontWeight: 600 }} />
+                        </tr>
+                      </thead>
                       <tbody>
                         {lines.map((l) => {
                           const label = lineLabel(l);
                           return (
                             <tr key={l.id}>
+                              {/* The architect's code for this item. The only
+                                  name the client, the builder and the invoice
+                                  all recognise — typed on the project sheet by
+                                  whoever sold it. */}
+                              <td style={{ padding: "2px 10px 2px 0", fontFamily: "'SF Mono', ui-monospace, monospace", fontSize: 12 }}>
+                                {l.itemCode || "—"}
+                              </td>
                               <td style={{ padding: "2px 10px 2px 0", color: BRAND.sub, fontFamily: "'SF Mono', ui-monospace, monospace", fontSize: 12 }}>
                                 {l.code || "—"}
                               </td>
@@ -1167,6 +1213,16 @@ export default function InvoicingPage() {
                                 ) : (
                                   <span style={{ color: BRAND.amber }}>{label.text}</span>
                                 )}
+                              </td>
+                              {/* The rate off the project sheet, and what the
+                                  line comes to. Both read "—" rather than nought
+                                  where nobody has priced it: this is the board
+                                  the invoice is raised from. */}
+                              <td style={{ padding: "2px 10px 2px 0", color: l.rate ? BRAND.ink : BRAND.sub }}>
+                                {l.rate ? asMoney(l.rate) : "—"}
+                              </td>
+                              <td style={{ padding: "2px 10px 2px 0", fontWeight: 600 }}>
+                                {asMoney(l.price)}
                               </td>
                               <td style={{ padding: "2px 0", color: BRAND.red, fontWeight: 500 }}>
                                 {l.note || ""}
