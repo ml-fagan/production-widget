@@ -110,8 +110,6 @@ export default function InvoicingPage() {
   const canEdit = caps.invoicing;
   const [pending, setPending] = useState({});
   const [stored, setStored] = useState({});
-  /** The reference being typed for a second invoice, per row. */
-  const [rechargeRef, setRechargeRef] = useState({});
   const [shelf, setShelf] = useState([]);
   const [saving, setSaving] = useState(false);
   /**
@@ -1324,9 +1322,9 @@ export default function InvoicingPage() {
                     <p style={{ margin: "8px 0 0", fontSize: 12, color: BRAND.ink }}>
                       Charged {invoice.reference ? `as ${invoice.reference}` : "with no reference"}
                       {invoice.chargedBy ? ` by ${invoice.chargedBy.split("@")[0]}` : ""}
-                      {invoice.chargedAt ? ` · ${fmtStamp(invoice.chargedAt)}` : ""}. The first
-                      invoice stands — raise the second however it needs raising, then record it
-                      here. What was billed the first time is kept.
+                      {invoice.chargedAt ? ` · ${fmtStamp(invoice.chargedAt)}` : ""}. Amend that
+                      invoice however it needs amending, then record it here. It keeps its number;
+                      what was billed the first time is kept beside it.
                     </p>
                     {canEdit && (
                       <div
@@ -1338,28 +1336,59 @@ export default function InvoicingPage() {
                           flexWrap: "wrap",
                         }}
                       >
-                        <input
-                          value={rechargeRef[h.jobId] ?? invoice.reference ?? ""}
-                          onChange={(e) =>
-                            setRechargeRef((r) => ({ ...r, [h.jobId]: e.target.value }))
-                          }
-                          placeholder="Reference for the new invoice"
-                          style={{ ...refInputStyle, maxWidth: 260 }}
-                        />
+                        {/*
+                          The number, shown rather than asked for.
+
+                          A recharge is the same invoice corrected, so it keeps
+                          the number it already has — Mick, 30 November: "she
+                          can't change this invoice number, it needs to be the
+                          same." A box here asked a question with one right
+                          answer already on the screen, and it sat directly
+                          above the row's own reference box holding the same
+                          digits, so the one number appeared twice and could
+                          be made to disagree with itself.
+
+                          The route refuses a different one either way; this is
+                          so nobody is invited to try.
+                        */}
+                        <span
+                          style={{
+                            fontFamily: "'SF Mono', ui-monospace, monospace",
+                            fontSize: 13,
+                            border: `1px solid ${BRAND.line}`,
+                            borderRadius: 6,
+                            padding: "5px 10px",
+                            background: "#fff",
+                            color: BRAND.ink,
+                          }}
+                          title="A recharge keeps the first invoice's number"
+                        >
+                          {invoice.reference || "no reference on the first charge"}
+                        </span>
                         <button
                           onClick={() =>
                             setInvoice(
                               h.jobId,
-                              {
-                                recharged: true,
-                                reference: rechargeRef[h.jobId] ?? invoice.reference ?? "",
-                              },
+                              { recharged: true },
                               { realJobId: h.partOf || h.jobId, partId: h.partId || "" }
                             )
                           }
-                          style={{ ...btn, background: BRAND.amber, color: "#fff", border: "none" }}
+                          /*
+                            Guarded, because it was not: eleven snapshots went
+                            onto 20417-1-1 inside ninety seconds on 24
+                            November, which is somebody clicking a button that
+                            gave them nothing to look at while it saved.
+                          */
+                          disabled={busy}
+                          style={{
+                            ...btn,
+                            background: BRAND.amber,
+                            color: "#fff",
+                            border: "none",
+                            opacity: busy ? 0.6 : 1,
+                          }}
                         >
-                          Recharged — record it
+                          {busy ? "Recording…" : "Recharged — record it"}
                         </button>
                       </div>
                     )}
@@ -1452,10 +1481,29 @@ export default function InvoicingPage() {
                   </div>
                 )}
 
+                {/*
+                  The row's own reference.
+
+                  Shut while a recharge is waiting, because that is the one
+                  moment the number must not move: the panel above says this
+                  invoice keeps its number, and a box underneath that could
+                  change it is the same question asked twice with two
+                  different answers allowed. The rest of the time it stays
+                  open — correcting a typo on a first charge is an ordinary
+                  thing to need.
+                */}
                 <div style={{ marginTop: 10 }}>
                   <input
+                    key={`${h.jobId}-${pendingRecharge ? "locked" : "open"}-${invoice.reference || ""}`}
                     defaultValue={invoice.reference || ""}
+                    readOnly={pendingRecharge}
+                    title={
+                      pendingRecharge
+                        ? "A recharge keeps the first invoice's number — record it above"
+                        : undefined
+                    }
                     onBlur={(e) => {
+                      if (pendingRecharge) return;
                       if ((invoice.reference || "") !== e.target.value) {
                         setInvoice(h.jobId, { reference: e.target.value }, { realJobId: h.partOf || h.jobId, partId: h.partId || "" });
                       }
