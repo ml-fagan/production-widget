@@ -79,11 +79,37 @@ export default function ActivityPage() {
   }, []);
 
   const load = useCallback(async () => {
+    /**
+     * Signed in, or nothing — the log is not read behind the shared password.
+     *
+     * Every other board here is readable by anyone who got through the staff
+     * password, deliberately: a board is the day's work and reading one has
+     * never been the restricted part. This is not a board. It is who did what
+     * on every job, by name, and a shared password cannot say which of
+     * thirteen people is reading it.
+     */
+    if (!firebaseConfigured() || !auth().currentUser) {
+      setEntries([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
-      const res = await fetch("/api/activity", { cache: "no-store" });
+      const idToken = await auth().currentUser.getIdToken();
+      const res = await fetch("/api/activity", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Couldn't read the log");
+      if (!json.ok) {
+        throw new Error(
+          json.error === "sign_in_required"
+            ? "Sign in to read the log."
+            : json.error === "not_permitted"
+              ? "That account isn't on the staff list."
+              : json.error || "Couldn't read the log"
+        );
+      }
       setEntries(json.entries || []);
       setError(null);
     } catch (e) {
@@ -93,9 +119,12 @@ export default function ActivityPage() {
     }
   }, []);
 
+  // Keyed on the user, so it loads the moment somebody signs in — and drops
+  // what it holds the moment they sign out, rather than leaving the last
+  // person's log on screen for the next one.
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, user]);
 
   const people = useMemo(
     () => [...new Set(entries.map((e) => e.by).filter(Boolean))].sort(),
@@ -122,6 +151,47 @@ export default function ActivityPage() {
   });
 
   if (!firebaseConfigured()) return <SignIn brand={BRAND} note="Firebase isn't configured." />;
+
+  /**
+   * Not signed in: the sign-in box, and no log behind it.
+   *
+   * The page used to render the whole thing here and put "Sign in to see the
+   * log" in the top corner — which was a label, not a gate, over a table that
+   * was already on screen.
+   */
+  if (!user) {
+    return (
+      <main
+        style={{
+          fontFamily: "Inter, system-ui, sans-serif",
+          background: BRAND.bg,
+          color: BRAND.ink,
+          minHeight: "100vh",
+          padding: 24,
+          boxSizing: "border-box",
+        }}
+      >
+        <div style={{ maxWidth: PAGE_WIDTH, margin: "0 auto" }}>
+          <header style={{ marginBottom: HEADER_GAP, minHeight: HEADER_HEIGHT }}>
+            <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, letterSpacing: "-0.01em" }}>
+              Activity
+            </h1>
+            <p style={{ fontSize: 13, color: BRAND.sub, margin: "2px 0 0" }}>
+              Who changed what, and when
+            </p>
+          </header>
+
+          <Tabs current="activity" tabs={caps.tabs} />
+
+          <p style={{ fontSize: 13, color: BRAND.sub, margin: "16px 0 10px", maxWidth: 520 }}>
+            This one needs your own login, not just the factory password. It is every change
+            anybody has made, with their name against it.
+          </p>
+          <SignIn user={user} brand={BRAND} />
+        </div>
+      </main>
+    );
+  }
 
   const field = {
     border: `1px solid ${BRAND.line}`,
@@ -165,19 +235,17 @@ export default function ActivityPage() {
             </p>
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
-            {user ? (
-              <div>
-                {user.email}{" "}
-                <button
-                  onClick={() => auth().signOut()}
-                  style={{ background: "none", border: "none", color: BRAND.blue, cursor: "pointer", fontSize: 12 }}
-                >
-                  sign out
-                </button>
-              </div>
-            ) : (
-              <div>Sign in to see the log</div>
-            )}
+            {/* Always a signed-in person by here — the gate above returns
+                the sign-in box rather than falling through to this. */}
+            <div>
+              {user.email}{" "}
+              <button
+                onClick={() => auth().signOut()}
+                style={{ background: "none", border: "none", color: BRAND.blue, cursor: "pointer", fontSize: 12 }}
+              >
+                sign out
+              </button>
+            </div>
             <button
               onClick={load}
               style={{

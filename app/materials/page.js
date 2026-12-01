@@ -633,9 +633,14 @@ export default function MaterialsPage() {
         return;
       }
       try {
+        // The log is read on the reader's own token, not on the feed's shared
+        // secret — so this panel is empty for a browser that hasn't signed in,
+        // the same as the Activity tab itself.
+        const current = firebaseConfigured() ? auth().currentUser : null;
+        const idToken = current ? await current.getIdToken() : "";
         const res = await fetch(
           `/api/activity?scope=handover&key=${encodeURIComponent(line.jobId)}`,
-          { cache: "no-store" }
+          { cache: "no-store", headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} }
         );
         const json = await res.json();
         const entries = json.ok ? json.entries || [] : [];

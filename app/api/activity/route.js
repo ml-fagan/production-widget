@@ -3,11 +3,22 @@ export const dynamic = "force-dynamic";
 // The activity log, proxied. The handover app owns it, like everything else
 // that touches Firestore — the feed holds no credentials of its own.
 //
-// Reads pass the signed-in person's ID token through when there is one, so a
-// browser that isn't signed in is turned away by the same rule as everywhere
-// else rather than by this file.
+// A READ carries the signed-in person's ID token and nothing else. This file
+// used to say that and not do it: it sent the shared machine secret on every
+// GET, which is the one credential that satisfies the handover app's gate
+// outright, so the whole log — who changed what, on every job, for everybody
+// — came back to a browser that had never signed in. The staff password on
+// the feed was the only thing in the way, and that is shared.
+//
+// So the secret is deliberately NOT sent on a GET. The handover app falls
+// through to checking the token, and a call without one gets nothing however
+// it authenticated — the rule the timeline is built on, for the same reason.
+//
+// A POST still carries it. Appending is already gated on `idToken` in the
+// body, which the handover app verifies and attributes the entry to; the
+// secret there only says the call came from the feed.
 
-async function call(path, init) {
+async function call(path, init, bearer) {
   const base = process.env.HANDOVER_APP_URL;
   const secret = process.env.JOB_API_SECRET;
   if (!base || !secret) {
@@ -18,7 +29,12 @@ async function call(path, init) {
   }
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}${path}`, {
-      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      headers: {
+        // `bearer` is the caller's ID token on a read, the machine secret on
+        // a write. Never both, and never the secret on a read.
+        Authorization: `Bearer ${bearer === undefined ? secret : bearer}`,
+        "Content-Type": "application/json",
+      },
       cache: "no-store",
       ...init,
     });
@@ -39,11 +55,21 @@ async function call(path, init) {
 }
 
 export async function GET(req) {
+  // The browser's own ID token, forwarded as-is. Turned away here rather than
+  // sent on without one, so an unauthenticated read never reaches Firestore.
+  const idToken = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  if (!idToken) {
+    return Response.json(
+      { ok: false, error: "sign_in_required" },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const url = new URL(req.url);
   const scope = url.searchParams.get("scope");
   const key = url.searchParams.get("key");
   const query = scope && key ? `?scope=${encodeURIComponent(scope)}&key=${encodeURIComponent(key)}` : "";
-  return call(`/api/activity${query}`, { method: "GET" });
+  return call(`/api/activity${query}`, { method: "GET" }, idToken);
 }
 
 export async function POST(req) {
