@@ -144,6 +144,33 @@ const TABS = [
     title: "Create or edit a handover — opens the handover app",
   },
   {
+    /**
+     * The project managers' boards, which live in the handover app.
+     *
+     * Straight to /projects rather than to the app's front door, because
+     * going via Handover and then finding it is the whole thing this is
+     * here to stop — Mick, 1 December: "so I don't have to go to handover
+     * to get to it".
+     *
+     * The key is `projectboards`, not `projects`: the GROUPS list above
+     * already uses `projects` for the folder that holds the Timeline, and
+     * two different things under one name in one file is a trap for whoever
+     * reads it next.
+     *
+     * Gated on the Projects area, granted in the handover app's access.ts.
+     * Deliberately NOT in the optimistic tab list in lib/useCapabilities:
+     * four people hold Projects, so showing it to everybody for the second
+     * before the server answers would be a tab that appears and vanishes on
+     * most people's screens — the same reason Access is left out of it.
+     */
+    key: "projectboards",
+    label: "Projects",
+    href: "https://decorhandover.lyphex.com/projects",
+    external: true,
+    quiet: true,
+    title: "Project manager boards — what is late, what is waiting on a client",
+  },
+  {
     // Only rendered for whoever holds Admin — see `tabs` on the capabilities.
     key: "access",
     label: "Access",
