@@ -3057,10 +3057,20 @@ export default function MaterialsPage() {
                             m.expectedDate &&
                             m.expectedDate < new Date().toISOString().slice(0, 10);
                           return (
+                            /* On blur, not on change — a date input fires
+                               while it is still being navigated, so arrowing
+                               back a month wrote one expected date per month
+                               on the way. Keyed on the saved value so a date
+                               changed elsewhere still lands in the box. */
                             <input
+                              key={`${m.id}-expected-${m.expectedDate || ""}`}
                               type="date"
-                              value={m.expectedDate || ""}
-                              onChange={(e) => patchRow(m, { expectedDate: e.target.value })}
+                              defaultValue={m.expectedDate || ""}
+                              onBlur={(e) => {
+                                if (e.target.value !== (m.expectedDate || "")) {
+                                  patchRow(m, { expectedDate: e.target.value });
+                                }
+                              }}
                               title={
                                 overdue
                                   ? "This date has passed and it isn't in yet"

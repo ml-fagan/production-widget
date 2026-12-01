@@ -1112,12 +1112,30 @@ export default function BoardPage() {
                             the job, and clicking it still opens the picker. */}
                         <div style={{ fontSize: 11, color: BRAND.sub, marginTop: 1 }}>
                           {approvalOpen === row.jobId ? (
+                            /*
+                              Saved when the field is LEFT, not as it changes.
+
+                              A native date input fires `change` the moment it
+                              holds a complete date, so pressing Up on the
+                              month segment to get back to October saves the
+                              1st of every month on the way past. Mick hit it
+                              on the project sheet: "it just selected the 1st
+                              of the month and chose that."
+
+                              `defaultValue`, because a controlled value that
+                              only updates after the save would fight the
+                              keyboard while somebody is still typing.
+                            */
                             <input
                               autoFocus
                               type="date"
-                              value={approval || ""}
-                              onChange={(e) => save(row, { approvalDate: e.target.value })}
-                              onBlur={() => setApprovalOpen(null)}
+                              defaultValue={approval || ""}
+                              onBlur={(e) => {
+                                if (e.target.value !== (approval || "")) {
+                                  save(row, { approvalDate: e.target.value });
+                                }
+                                setApprovalOpen(null);
+                              }}
                               style={{ ...input, width: 128, fontSize: 11, padding: "1px 4px" }}
                             />
                           ) : (
@@ -1207,10 +1225,25 @@ export default function BoardPage() {
                       </td>
                       {["committedDate", "actualDate"].map((field) => (
                         <td style={td} key={field}>
+                          /*
+                            On blur — see the approval above. These two are
+                            the dates the whole factory runs on, and arrowing
+                            back a month was committing a date per month on
+                            the way.
+
+                            Keyed on the saved value so the box picks up a
+                            date that changed underneath — a refresh, or the
+                            same job moved on another screen.
+                          */
                           <input
+                            key={`${row.jobId}-${field}-${s[field] || ""}`}
                             type="date"
-                            value={s[field] || ""}
-                            onChange={(e) => save(row, { [field]: e.target.value })}
+                            defaultValue={s[field] || ""}
+                            onBlur={(e) => {
+                              if (e.target.value !== (s[field] || "")) {
+                                save(row, { [field]: e.target.value });
+                              }
+                            }}
                             style={{ ...input, width: 104 }}
                           />
                         </td>
