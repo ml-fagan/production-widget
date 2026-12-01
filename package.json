@@ -5,6 +5,9 @@
   "description": "Decor Systems live production schedule feed — installable desktop PWA reading Production Schedule 2026 Current.xlsx from SharePoint via Microsoft Graph.",
   "scripts": {
     "dev": "next dev",
+    "check": "node scripts/check-all.mjs",
+    "check:live": "node scripts/check-all.mjs --live",
+    "prebuild": "npm run check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

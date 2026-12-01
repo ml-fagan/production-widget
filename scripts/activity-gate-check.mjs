@@ -145,7 +145,15 @@ console.log("\nThe other reader of the log sends a token too");
  * Live, because the point is what the server does, not what the source says.
  */
 console.log("\nThe handover app turns away a read with no token");
-{
+if (process.env.CHECK_OFFLINE) {
+  /**
+   * Skipped inside the build gate, on purpose. A check that reaches another
+   * production service can stop a deploy because that service is having a
+   * bad morning, which is worse than no check at all. `npm run check:live`
+   * runs it.
+   */
+  console.log("  skip — live check, CHECK_OFFLINE is set (npm run check:live)");
+} else {
   const BASE = "https://decorhandover.lyphex.com";
   try {
     const res = await fetch(`${BASE}/api/activity`, { cache: "no-store" });
