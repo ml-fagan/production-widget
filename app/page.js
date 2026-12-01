@@ -179,6 +179,15 @@ export default function Page() {
             jobId: part.jobId,
             partOf: h.jobId,
             jobSchedule: part.jobSchedule,
+            /**
+             * This load's own Asana check, not the job's.
+             *
+             * Spreading `h` carried the parent's down here, so every load of
+             * 21027-1 showed the result of a question about 21027-1 — a CRM
+             * Asana has no task for, because Asana splits the job into loads
+             * exactly as the board does. See `checkOne` in /api/handovers.
+             */
+            asanaCheck: part.asanaCheck ?? null,
           }))
         : [h]
     )

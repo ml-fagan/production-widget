@@ -39,6 +39,28 @@ export async function GET(req) {
           .catch((err) => ({ lookup: null, error: String(err.message || err) }))
       : null;
 
+    /**
+     * One job's row against one Asana task.
+     *
+     * `schedule` is deliberately the RESOLVED one — `jobSchedule`, the two
+     * production lines reconciled into a single pair of dates. It used to be
+     * the raw `h.schedule`, which is only the first line's, so on a job
+     * running on both the flag was comparing a date the row wasn't showing.
+     */
+    const checkOne = (crm, schedule) => {
+      if (!asana) return null;
+      if (!asana.lookup) return { status: "warn", reason: "asana_unavailable", error: asana.error };
+      return checkAgainstAsana(
+        {
+          crm,
+          // What the row shows as Dispatch: the date it actually went, or the
+          // date it's committed to until then.
+          dispatch: schedule?.actualDate || schedule?.committedDate || null,
+        },
+        asana.lookup
+      );
+    };
+
     // The client link is built here, not in the browser: the token is an HMAC
     // and LINK_SECRET must stay server-side. The token is derived from the CRM
     // alone, so a link already given to a client keeps working — including the
@@ -48,19 +70,26 @@ export async function GET(req) {
       clientLink: TRACKER_BASE
         ? `${TRACKER_BASE.replace(/\/$/, "")}/p/${tokenForCrm(h.jobId)}`
         : null,
-      asanaCheck: !asana
-        ? null
-        : asana.lookup
-          ? checkAgainstAsana(
-              {
-                crm: h.jobId,
-                // What the row shows as Dispatch: the date it actually went,
-                // or the date it's committed to until then.
-                dispatch: h.schedule?.actualDate || h.schedule?.committedDate || null,
-              },
-              asana.lookup
-            )
-          : { status: "warn", reason: "asana_unavailable", error: asana.error },
+      asanaCheck: checkOne(h.jobId, h.jobSchedule),
+      /**
+       * A split job is checked LOAD BY LOAD, on each load's own CRM and each
+       * load's own date.
+       *
+       * Duncan splits a handover when it won't go on one truck, and both
+       * systems then carry the loads rather than the job: the board holds
+       * 21027-1-1, -1-2 and -1-3, and so does Asana. The parent 21027-1 is
+       * not a task anywhere and never will be.
+       *
+       * This checked the parent and stamped that one answer on every load, so
+       * all three rows wore a miss for a job nobody had made a task for —
+       * while each load's own date matched Asana to the day. Mick, 1 December:
+       * "when Duncan has to split a handover into multiple parts, the new CRM
+       * on the schedule board searches the new CRM in Asana, and that date."
+       */
+      despatch: (h.despatch ?? []).map((part) => ({
+        ...part,
+        asanaCheck: checkOne(part.jobId, part.jobSchedule),
+      })),
     }));
 
     const { awaiting, scheduled } = splitByScheduled(withLinks);
