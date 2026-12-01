@@ -1225,7 +1225,7 @@ export default function BoardPage() {
                       </td>
                       {["committedDate", "actualDate"].map((field) => (
                         <td style={td} key={field}>
-                          /*
+                          {/*
                             On blur — see the approval above. These two are
                             the dates the whole factory runs on, and arrowing
                             back a month was committing a date per month on
@@ -1234,7 +1234,12 @@ export default function BoardPage() {
                             Keyed on the saved value so the box picks up a
                             date that changed underneath — a refresh, or the
                             same job moved on another screen.
-                          */
+
+                            The braces are not optional: without them this is
+                            a text node, and it shipped as one on 1 December —
+                            every row of the board printed the comment where
+                            Duncan's two date boxes should have been.
+                          */}
                           <input
                             key={`${row.jobId}-${field}-${s[field] || ""}`}
                             type="date"
