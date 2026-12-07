@@ -14,6 +14,7 @@ import { JobStateBadge } from "../../lib/jobState.js";
 import { orderTotal as shelfTotal, money } from "../../lib/shelfOrders.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { refreshLoop } from "../../lib/refresh.js";
+import "./invoicing.css";
 
 // Invoicing board.
 //
@@ -37,7 +38,6 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
@@ -533,7 +533,7 @@ export default function InvoicingPage() {
 
   const refInputStyle = {
     border: `1px solid ${BRAND.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "4px 8px",
     fontSize: 12,
     fontFamily: "inherit",
@@ -553,16 +553,7 @@ export default function InvoicingPage() {
   };
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="inv">
       {/* Wide enough for the table this page exists for. It was capped at
           1000px like a page of prose, which meant a horizontal scrollbar
           on a screen with 900px of empty margin either side. */}
@@ -612,7 +603,7 @@ export default function InvoicingPage() {
                 Said out loud, so one sitting in somebody's queue is visible
                 from here rather than simply missing. */}
             {heldForReview.length > 0 && (
-              <p style={{ fontSize: 12.5, color: BRAND.amber, margin: "4px 0 0" }}>
+              <p style={{ fontSize: 12, color: BRAND.amber, margin: "4px 0 0" }}>
                 {heldForReview.length}{" "}
                 {heldForReview.length === 1 ? "handover is" : "handovers are"} waiting to be
                 released for charging — {heldForReview.map((h) => h.jobId).join(", ")}
@@ -621,7 +612,7 @@ export default function InvoicingPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="inv-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
             <div style={{ marginTop: 6 }}>
@@ -682,7 +673,7 @@ export default function InvoicingPage() {
             background: BRAND.card,
             borderRadius: 8,
             padding: "8px 12px",
-            fontSize: 14,
+            fontSize: 13,
             fontFamily: "inherit",
             marginBottom: 16,
             boxSizing: "border-box",
@@ -717,7 +708,7 @@ export default function InvoicingPage() {
                       border: `1px ${hidden ? "dashed" : "solid"} ${
                         charged ? BRAND.line : BRAND.amber
                       }`,
-                      borderRadius: 10,
+                      borderRadius: 8,
                       padding: "12px 14px",
                       display: "flex",
                       gap: 14,
@@ -728,7 +719,7 @@ export default function InvoicingPage() {
                   >
                     <div style={{ flex: "1 1 240px", minWidth: 0 }}>
                       <div style={{ fontSize: 15, fontWeight: 600 }}>{order.customer}</div>
-                      <div style={{ fontSize: 13, color: BRAND.sub }}>
+                      <div className="inv-sub">
                         {order.product}
                         {order.qty ? ` · ${order.qty}` : ""}
                       </div>
@@ -764,13 +755,10 @@ export default function InvoicingPage() {
                         onClick={() => chargeShelf(order)}
                         disabled={saving || !canEdit}
                         title="Charged for — closes it off and keeps the record"
-                        style={{
-                          ...btn,
-                          background: canEdit ? BRAND.green : BRAND.card,
+                        className="inv-btn" style={{ background: canEdit ? BRAND.green : BRAND.card,
                           borderColor: canEdit ? BRAND.green : BRAND.line,
                           color: canEdit ? "#fff" : BRAND.sub,
-                          opacity: saving ? 0.6 : 1,
-                        }}
+                          opacity: saving ? 0.6 : 1 }}
                       >
                         Charged
                       </button>
@@ -787,7 +775,7 @@ export default function InvoicingPage() {
                           onClick={() => hideShelf(order, false)}
                           disabled={saving}
                           title="Put it back on the board"
-                          style={{ ...btn, opacity: saving ? 0.6 : 1 }}
+                          className="inv-btn" style={{ opacity: saving ? 0.6 : 1 }}
                         >
                           Unhide
                         </button>
@@ -826,7 +814,7 @@ export default function InvoicingPage() {
                 background: "none",
                 border: "none",
                 padding: 0,
-                color: BRAND.blue,
+                color: BRAND.green,
                 cursor: "pointer",
                 fontFamily: "inherit",
                 fontSize: 12,
@@ -838,7 +826,7 @@ export default function InvoicingPage() {
         )}
 
         {!loading && jobs.length === 0 && shelfHere.length === 0 && (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
+          <p className="inv-sub">
             {all.length === 0
               ? "Nothing handed over yet."
               : view === "to_charge"
@@ -898,7 +886,7 @@ export default function InvoicingPage() {
                           ? BRAND.amber
                           : BRAND.line
                   }`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   padding: "14px 16px",
                   opacity: invoice.hiddenAt ? 0.55 : 1,
                 }}
@@ -918,14 +906,14 @@ export default function InvoicingPage() {
                     href={`${HANDOVER_APP}/${encodeURIComponent(h.partOf || h.jobId)}`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ fontWeight: 600, fontSize: 14, color: BRAND.blue, textDecoration: "none" }}
+                    style={{ fontWeight: 600, fontSize: 13, color: BRAND.green, textDecoration: "none" }}
                   >
                     {h.jobId}
                   </a>
                   {h.partOf && (
                     <span
                       style={{
-                        fontSize: 10,
+                        fontSize: 11,
                         color: BRAND.sub,
                         border: `1px solid ${BRAND.line}`,
                         borderRadius: 4,
@@ -949,7 +937,7 @@ export default function InvoicingPage() {
                   {h.shortfall && (
                     <span
                       style={{
-                        fontSize: 10,
+                        fontSize: 11,
                         color: "#92400e",
                         border: "1px solid #fcd34d",
                         background: "#fffbeb",
@@ -969,9 +957,9 @@ export default function InvoicingPage() {
                       carries more than ordered
                     </span>
                   )}
-                  <span style={{ fontSize: 14 }}>{h.project || h.client || "—"}</span>
+                  <span className="inv-name">{h.project || h.client || "—"}</span>
                   {h.client && h.project && (
-                    <span style={{ fontSize: 12, color: BRAND.sub }}>{h.client}</span>
+                    <span className="inv-meta">{h.client}</span>
                   )}
                   {/* Where the job actually is. "Not charged yet" says nothing
                       about whether it's been made — this does. */}
@@ -992,7 +980,7 @@ export default function InvoicingPage() {
                         the row moves to Charged where it belongs. */}
                     {h.isSplitNotice && !pendingNotice ? (
                       <span
-                        style={{ fontSize: 12, color: BRAND.sub }}
+                        className="inv-meta"
                         title={`Recorded by ${notice?.acknowledgedBy || "somebody"}`}
                       >
                         ✓ Split recorded
@@ -1001,13 +989,10 @@ export default function InvoicingPage() {
                       <button
                         onClick={() => setInvoice(h.jobId, { acknowledgeSplit: true }, { realJobId: h.partOf || h.jobId })}
                         disabled={busy}
-                        style={{
-                          ...btn,
-                          background: BRAND.amber,
+                        className="inv-btn" style={{ background: BRAND.amber,
                           borderColor: BRAND.amber,
                           color: "#fff",
-                          opacity: busy ? 0.6 : 1,
-                        }}
+                          opacity: busy ? 0.6 : 1 }}
                         title="I have seen this and recorded it against the invoice"
                       >
                         Got it — recorded
@@ -1016,13 +1001,10 @@ export default function InvoicingPage() {
                       <button
                         onClick={() => setInvoice(h.jobId, { state: "charged" }, { realJobId: h.partOf || h.jobId, partId: h.partId || "" })}
                         disabled={busy}
-                        style={{
-                          ...btn,
-                          background: BRAND.green,
+                        className="inv-btn" style={{ background: BRAND.green,
                           borderColor: BRAND.green,
                           color: "#fff",
-                          opacity: busy ? 0.6 : 1,
-                        }}
+                          opacity: busy ? 0.6 : 1 }}
                       >
                         Charged
                       </button>
@@ -1030,7 +1012,7 @@ export default function InvoicingPage() {
                       <button
                         onClick={() => setInvoice(h.jobId, { state: "to_charge" }, { realJobId: h.partOf || h.jobId, partId: h.partId || "" })}
                         disabled={busy}
-                        style={{ ...btn, color: BRAND.green }}
+                        className="inv-btn" style={{ color: BRAND.green }}
                         title={
                           invoice.chargedBy
                             ? `Charged by ${invoice.chargedBy}`
@@ -1074,7 +1056,7 @@ export default function InvoicingPage() {
                         }}
                         disabled={busy}
                         title="The figure billed is no longer what the job says. Puts it back on To charge to be raised again."
-                        style={{ ...btn, color: BRAND.amber }}
+                        className="inv-btn" style={{ color: BRAND.amber }}
                       >
                         Needs recharging
                       </button>
@@ -1112,7 +1094,7 @@ export default function InvoicingPage() {
                           onClick={() => setInvoice(h.jobId, { hidden: false }, { realJobId: h.partOf || h.jobId, partId: h.partId || "" })}
                           disabled={busy}
                           title="Put it back on this board"
-                          style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                          className="inv-btn" style={{ opacity: busy ? 0.6 : 1 }}
                         >
                           Unhide
                         </button>
@@ -1149,7 +1131,7 @@ export default function InvoicingPage() {
                         is which is worse than either alone.
                       */}
                       <thead>
-                        <tr style={{ color: BRAND.sub, fontSize: 10.5, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                        <tr style={{ color: BRAND.sub, fontSize: 11, letterSpacing: "0.05em", textTransform: "uppercase" }}>
                           <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Item code</th>
                           <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Product</th>
                           <th style={{ textAlign: "left", padding: "0 10px 3px 0", fontWeight: 600 }}>Description</th>
@@ -1188,7 +1170,7 @@ export default function InvoicingPage() {
                                     title="Additional item — not on the original sales invoice"
                                     style={{
                                       marginLeft: 6,
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: 600,
                                       letterSpacing: "0.03em",
                                       color: BRAND.amber,
@@ -1356,7 +1338,7 @@ export default function InvoicingPage() {
                             fontFamily: "'SF Mono', ui-monospace, monospace",
                             fontSize: 13,
                             border: `1px solid ${BRAND.line}`,
-                            borderRadius: 6,
+                            borderRadius: 4,
                             padding: "5px 10px",
                             background: "#fff",
                             color: BRAND.ink,
@@ -1380,13 +1362,10 @@ export default function InvoicingPage() {
                             gave them nothing to look at while it saved.
                           */
                           disabled={busy}
-                          style={{
-                            ...btn,
-                            background: BRAND.amber,
+                          className="inv-btn" style={{ background: BRAND.amber,
                             color: "#fff",
                             border: "none",
-                            opacity: busy ? 0.6 : 1,
-                          }}
+                            opacity: busy ? 0.6 : 1 }}
                         >
                           {busy ? "Recording…" : "Recharged — record it"}
                         </button>
@@ -1511,7 +1490,7 @@ export default function InvoicingPage() {
                     placeholder="Invoice reference (optional)"
                     style={{
                       border: `1px solid ${BRAND.line}`,
-                      borderRadius: 6,
+                      borderRadius: 4,
                       padding: "4px 8px",
                       fontSize: 12,
                       fontFamily: "inherit",
