@@ -1,0 +1,173 @@
+/*
+ * /warehouse, on tokens. Part of the visual consistency brief.
+ *
+ * Deliveries expected. The brief flags two body sizes competing on one page — 12px on 513 elements and 13px on 482 — and 125 controls showing Chrome's default disabled grey.
+ *
+ * Values come from app/tokens.css. Nothing here is a new decision; the
+ * board's own palette object and its repeated style objects are gone.
+ */
+
+/* --- Element rules, first and inside :where() --------------------------
+ * At the top so every class below beats them. `font: inherit` is a
+ * shorthand carrying font-size and weighs the same as a single class; at
+ * the bottom of a file it wins on source order and every control silently
+ * takes the inherited size. That shipped twice before it was caught.
+ */
+
+.wh :where(input, select, button, textarea) {
+  font: inherit;
+}
+
+.wh :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/*
+ * Disabled as a state, not as a fault. Chrome paints its own
+ * rgba(239, 239, 239, 0.3) on anything disabled with no background.
+ */
+.wh :where(button, input, select, textarea):disabled {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: default;
+}
+
+/* --- The page ----------------------------------------------------------- */
+
+.wh {
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.wh-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* --- Table -------------------------------------------------------------- */
+
+.wh-th {
+  font-weight: 600;
+  font-size: var(--t-xs);
+  text-align: left;
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.wh-td {
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-sm);
+  vertical-align: top;
+}
+
+/* --- Panels ------------------------------------------------------------- */
+
+.wh-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-card);
+}
+
+/* --- Controls ----------------------------------------------------------- */
+
+.wh-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The small one: an inline control inside a row, which is what --r-sm is for. */
+.wh-btn-mini {
+  padding: var(--pad-dense);
+  font-size: var(--t-xs);
+  border-radius: var(--r-sm);
+}
+
+/* The action colour, in place of the electric blue. */
+.wh-btn-act {
+  color: var(--green);
+}
+
+.wh-btn-go {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+}
+
+.wh-btn-bad {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.wh-btn-quiet {
+  color: var(--muted);
+}
+
+.wh-btn:disabled {
+  /* Fades the button rather than repainting it, so a primary action stays
+     the colour it is. */
+  opacity: 0.6;
+  cursor: default;
+}
+
+.wh-field {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+  background: var(--card);
+  /* Unset, an input renders pure black. */
+  color: var(--ink);
+  box-sizing: border-box;
+}
+
+/* An inline tag inside a row. */
+.wh-chip {
+  border-radius: var(--r-sm);
+  padding: var(--pad-dense);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+/* --- Muted text, written over and over ---------------------------------- */
+
+.wh-hint {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.wh-meta {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.wh-sub {
+  font-size: var(--t-base);
+  color: var(--muted);
+}
+
+/*
+ * The material's name on a row. It was 14px, a size in no scale, on the one
+ * line that says what the delivery is. --t-lg is the step above the body.
+ */
+.wh-name {
+  font-size: var(--t-lg);
+}

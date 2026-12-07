@@ -10,6 +10,7 @@ import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { refreshLoop } from "../../lib/refresh.js";
 import { errorText } from "../../lib/routeError.js";
+import "./warehouse.css";
 
 // Warehouse — what's on its way in.
 //
@@ -32,7 +33,6 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
@@ -534,16 +534,7 @@ export default function WarehousePage() {
   };
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="wh">
       {/* Wide enough for the table this page exists for. It was capped at
           1000px like a page of prose, which meant a horizontal scrollbar
           on a screen with 900px of empty margin either side. */}
@@ -569,7 +560,7 @@ export default function WarehousePage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="wh-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
             <div style={{ marginTop: 6 }}>
@@ -660,7 +651,7 @@ export default function WarehousePage() {
         {view === "send" && (
           <>
             {toSend.length === 0 && !loading && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="wh-sub">
                 Nothing waiting to go out. Orders land here once Veronica sends one over.
               </p>
             )}
@@ -672,7 +663,7 @@ export default function WarehousePage() {
                   style={{
                     background: BRAND.card,
                     border: `1px solid ${packed ? BRAND.green : BRAND.line}`,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     padding: "12px 14px",
                     marginBottom: 10,
                     display: "flex",
@@ -683,7 +674,7 @@ export default function WarehousePage() {
                 >
                   <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                     <div style={{ fontSize: 15, fontWeight: 600 }}>{order.product}</div>
-                    <div style={{ fontSize: 13, color: BRAND.sub }}>
+                    <div className="wh-sub">
                       {order.qty ? `${order.qty} · ` : ""}
                       {order.customer}
                     </div>
@@ -729,13 +720,10 @@ export default function WarehousePage() {
                         onClick={() => markShelf(order, "packed")}
                         disabled={saving || !canReceive}
                         title="Picked off the rack and packed"
-                        style={{
-                          ...btn,
-                          background: BRAND.green,
+                        className="wh-btn" style={{ background: BRAND.green,
                           borderColor: BRAND.green,
                           color: "#fff",
-                          opacity: saving || !canReceive ? 0.6 : 1,
-                        }}
+                          opacity: saving || !canReceive ? 0.6 : 1 }}
                       >
                         Packed
                       </button>
@@ -748,13 +736,10 @@ export default function WarehousePage() {
                             ? "Gone — freight booked and away"
                             : "The dock packs it; Alice books the freight"
                         }
-                        style={{
-                          ...btn,
-                          background: canDispatch ? BRAND.green : BRAND.card,
+                        className="wh-btn" style={{ background: canDispatch ? BRAND.green : BRAND.card,
                           borderColor: canDispatch ? BRAND.green : BRAND.line,
                           color: canDispatch ? "#fff" : BRAND.sub,
-                          opacity: saving ? 0.6 : 1,
-                        }}
+                          opacity: saving ? 0.6 : 1 }}
                       >
                         Dispatched
                       </button>
@@ -821,7 +806,7 @@ export default function WarehousePage() {
         {view === "stock" && (
           <>
             {!loading && stockShown.length === 0 && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="wh-sub">
                 {q
                   ? "Nothing to check matches that."
                   : "Nothing to check — every rack claim has been confirmed."}
@@ -836,7 +821,7 @@ export default function WarehousePage() {
                   style={{
                     background: BRAND.card,
                     border: `1px solid ${BRAND.line}`,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     padding: "12px 14px",
                     marginBottom: 10,
                   }}
@@ -854,11 +839,11 @@ export default function WarehousePage() {
                       href={`${HANDOVER_APP}/${encodeURIComponent(jobId)}`}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ color: BRAND.blue, textDecoration: "none", fontWeight: 600 }}
+                      style={{ color: BRAND.green, textDecoration: "none", fontWeight: 600 }}
                     >
                       {jobId}
                     </a>
-                    <span style={{ fontSize: 13, color: BRAND.sub }}>
+                    <span className="wh-sub">
                       {rows[0].project || "—"}
                     </span>
                     <span style={{ fontSize: 12, color: BRAND.sub, marginLeft: "auto" }}>
@@ -883,8 +868,8 @@ export default function WarehousePage() {
                         }}
                       >
                         <div style={{ minWidth: 220, flex: 1 }}>
-                          <div style={{ fontSize: 14 }}>{m.name || "—"}</div>
-                          <div style={{ fontSize: 12, color: BRAND.sub }}>
+                          <div className="wh-name">{m.name || "—"}</div>
+                          <div className="wh-meta">
                             {[m.length, m.width, m.thickness].filter(Boolean).join(" × ") || "—"}
                           </div>
                         </div>
@@ -928,13 +913,13 @@ export default function WarehousePage() {
                                   style={{
                                     width: 60,
                                     border: `1px solid ${short ? BRAND.amber : BRAND.line}`,
-                                    borderRadius: 6,
+                                    borderRadius: 4,
                                     padding: "4px 6px",
                                     fontSize: 13,
                                     fontFamily: "inherit",
                                   }}
                                 />
-                                <span style={{ fontSize: 12, color: BRAND.sub }}>of {want || "—"}</span>
+                                <span className="wh-meta">of {want || "—"}</span>
                               </span>
 
                               <button
@@ -956,9 +941,7 @@ export default function WarehousePage() {
                                     ? `Only ${n} of ${want} on the rack — the rest goes back to Alice to buy`
                                     : "It's on the rack and it's this job's"
                                 }
-                                style={{
-                                  ...btn,
-                                  background: canReceive
+                                className="wh-btn" style={{ background: canReceive
                                     ? short
                                       ? BRAND.amber
                                       : BRAND.green
@@ -969,8 +952,7 @@ export default function WarehousePage() {
                                       : BRAND.green
                                     : BRAND.line,
                                   color: canReceive ? "#fff" : BRAND.sub,
-                                  opacity: busy || n <= 0 ? 0.6 : 1,
-                                }}
+                                  opacity: busy || n <= 0 ? 0.6 : 1 }}
                               >
                                 {busy ? "Saving…" : short ? `Only ${n} there` : "It's all there"}
                               </button>
@@ -989,12 +971,9 @@ export default function WarehousePage() {
                                 }}
                                 disabled={busy || !canReceive}
                                 title="Nothing on the rack — Alice will have to buy it"
-                                style={{
-                                  ...btn,
-                                  color: canReceive ? BRAND.red : BRAND.sub,
+                                className="wh-btn" style={{ color: canReceive ? BRAND.red : BRAND.sub,
                                   borderColor: canReceive ? BRAND.red : BRAND.line,
-                                  opacity: busy ? 0.6 : 1,
-                                }}
+                                  opacity: busy ? 0.6 : 1 }}
                               >
                                 Not there
                               </button>
@@ -1055,7 +1034,7 @@ export default function WarehousePage() {
                         onClick={() => setLine(m.jobId, m.id, { rackFound: null })}
                         disabled={!canReceive}
                         title="Put it back on the list to be looked at again"
-                        style={{ ...btn, marginLeft: "auto", color: BRAND.sub }}
+                        className="wh-btn" style={{ marginLeft: "auto", color: BRAND.sub }}
                       >
                         Check again
                       </button>
@@ -1072,14 +1051,14 @@ export default function WarehousePage() {
               so she can buy it.
               <br />
               If the rack holds less than the register says it should, that gap is worth closing
-              too — count the material on the <a href="/material-stock" style={{ color: BRAND.blue }}>Stock</a> tab and
+              too — count the material on the <a href="/material-stock" style={{ color: BRAND.green }}>Stock</a> tab and
               the register squares up against what you found.
             </p>
           </>
         )}
 
         {isDelivery && !loading && groups.length === 0 && (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
+          <p className="wh-sub">
             {view === "expected"
               ? q
                 ? "Nothing outstanding matches that. Check the arrived tab — it may already be booked in."
@@ -1095,7 +1074,7 @@ export default function WarehousePage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               marginBottom: 12,
               overflow: "hidden",
             }}
@@ -1114,11 +1093,11 @@ export default function WarehousePage() {
               <span style={{ fontSize: 15, fontWeight: 600 }}>
                 {g.po ? `PO ${g.po}` : "No PO number"}
               </span>
-              <span style={{ fontSize: 13, color: BRAND.sub }}>{g.supplier || "Supplier not named"}</span>
+              <span className="wh-sub">{g.supplier || "Supplier not named"}</span>
               {/* Some suppliers put their own number on the docket and not
                   ours, so it's worth having both in front of the dock. */}
               {g.ocNumber && (
-                <span style={{ fontSize: 12, color: BRAND.sub }}>their ref {g.ocNumber}</span>
+                <span className="wh-meta">their ref {g.ocNumber}</span>
               )}
               <span style={{ fontSize: 12, color: BRAND.sub, marginLeft: "auto" }}>
                 {g.lines.length} {g.lines.length === 1 ? "line" : "lines"}
@@ -1179,7 +1158,7 @@ export default function WarehousePage() {
                   }}
                 >
                   <div style={{ minWidth: 220, flex: "1 1 240px" }}>
-                    <div style={{ fontSize: 14 }}>
+                    <div className="wh-name">
                       {m.name || "Material"}
                       {size(m) && (
                         <span style={{ color: BRAND.sub, fontSize: 12 }}> · {size(m)}</span>
@@ -1189,7 +1168,7 @@ export default function WarehousePage() {
                           title="Bought ahead of the job. Whatever's been claimed against it goes to those jobs, the rest onto the racks."
                           style={{
                             marginLeft: 6,
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: 600,
                             letterSpacing: "0.03em",
                             color: BRAND.amber,
@@ -1233,7 +1212,7 @@ export default function WarehousePage() {
                           href={`${HANDOVER_APP}/${encodeURIComponent(m.jobId)}`}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ color: BRAND.blue, textDecoration: "none", fontWeight: 600 }}
+                          style={{ color: BRAND.green, textDecoration: "none", fontWeight: 600 }}
                         >
                           {m.jobId}
                         </a>
@@ -1291,13 +1270,13 @@ export default function WarehousePage() {
                         style={{
                           width: 64,
                           border: `1px solid ${received[key] ? BRAND.amber : BRAND.line}`,
-                          borderRadius: 6,
+                          borderRadius: 4,
                           padding: "6px 8px",
-                          fontSize: 14,
+                          fontSize: 13,
                           fontFamily: "inherit",
                         }}
                       />
-                      <span style={{ fontSize: 12, color: BRAND.sub }}>
+                      <span className="wh-meta">
                         of {orderQty(m) || m.quantity || "—"}
                       </span>
                       <button
@@ -1307,13 +1286,10 @@ export default function WarehousePage() {
                         }}
                         disabled={busy || !canReceive}
                         title="It's here — fills any job waiting on it, the rest goes to stock"
-                        style={{
-                          ...btn,
-                          background: BRAND.green,
+                        className="wh-btn" style={{ background: BRAND.green,
                           borderColor: BRAND.green,
                           color: "#fff",
-                          opacity: busy || !canReceive ? 0.6 : 1,
-                        }}
+                          opacity: busy || !canReceive ? 0.6 : 1 }}
                       >
                         Arrived
                       </button>
@@ -1347,26 +1323,23 @@ export default function WarehousePage() {
                         style={{
                           width: 64,
                           border: `1px solid ${changed ? BRAND.amber : BRAND.line}`,
-                          borderRadius: 6,
+                          borderRadius: 4,
                           padding: "6px 8px",
-                          fontSize: 14,
+                          fontSize: 13,
                           fontFamily: "inherit",
                         }}
                       />
-                      <span style={{ fontSize: 12, color: BRAND.sub }}>
+                      <span className="wh-meta">
                         of {orderQty(m) || m.quantity || "—"}
                       </span>
                       {changed && (
                         <button
                           onClick={savePart}
                           disabled={busy}
-                          style={{
-                            ...btn,
-                            background: BRAND.amber,
+                          className="wh-btn" style={{ background: BRAND.amber,
                             borderColor: BRAND.amber,
                             color: "#fff",
-                            opacity: busy ? 0.6 : 1,
-                          }}
+                            opacity: busy ? 0.6 : 1 }}
                         >
                           Save
                         </button>
@@ -1394,13 +1367,10 @@ export default function WarehousePage() {
                             ? `All ${want} on this PO arrived — the rest of the line stays open`
                             : "The whole line arrived — closes it and tells the schedule"
                         }
-                        style={{
-                          ...btn,
-                          background: BRAND.green,
+                        className="wh-btn" style={{ background: BRAND.green,
                           borderColor: BRAND.green,
                           color: "#fff",
-                          opacity: busy || !canReceive ? 0.6 : 1,
-                        }}
+                          opacity: busy || !canReceive ? 0.6 : 1 }}
                       >
                         All in
                       </button>
@@ -1536,14 +1506,14 @@ function DispatchPanel({ order, rows, saving, onClose, onSend }) {
         style={{
           background: BRAND.card,
           border: `1px solid ${BRAND.line}`,
-          borderRadius: 12,
+          borderRadius: 8,
           padding: 20,
           width: "min(460px, 100%)",
           maxHeight: "90vh",
           overflowY: "auto",
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 16, color: BRAND.ink }}>Sending this order</h2>
+        <h2 style={{ margin: 0, fontSize: 15, color: BRAND.ink }}>Sending this order</h2>
         <p style={{ margin: "6px 0 16px", fontSize: 13, color: BRAND.sub }}>
           <strong style={{ color: BRAND.ink }}>{order.customer}</strong> — {order.product}
           {order.qty ? ` · ${order.qty}` : ""}
@@ -1553,7 +1523,7 @@ function DispatchPanel({ order, rows, saving, onClose, onSend }) {
           Which material it comes off
         </label>
         {loading ? (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>Reading the register…</p>
+          <p className="wh-sub">Reading the register…</p>
         ) : failed ? (
           <p style={{ fontSize: 13, color: BRAND.red }}>{failed}</p>
         ) : (
