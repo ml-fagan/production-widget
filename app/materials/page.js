@@ -15,6 +15,7 @@ import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { JobStateBadge } from "../../lib/jobState.js";
 import { refreshLoop } from "../../lib/refresh.js";
 import { errorText } from "../../lib/routeError.js";
+import "./materials.css";
 
 // Material orders board.
 //
@@ -41,7 +42,6 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
@@ -218,7 +218,7 @@ function Column({ brand, heading, children }) {
     <div style={{ flex: "1 1 260px", minWidth: 240 }}>
       <div
         style={{
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: "0.07em",
           textTransform: "uppercase",
           color: brand.sub,
@@ -398,7 +398,7 @@ function LineHistory({ brand, state, onClose }) {
         </Column>
       </div>
 
-      <div style={{ fontSize: 10, letterSpacing: "0.07em", textTransform: "uppercase", color: brand.sub, marginBottom: 4 }}>
+      <div style={{ fontSize: 11, letterSpacing: "0.07em", textTransform: "uppercase", color: brand.sub, marginBottom: 4 }}>
         History
       </div>
       {state.loading && <div style={{ fontSize: 12, color: brand.sub }}>Reading…</div>}
@@ -1603,16 +1603,7 @@ export default function MaterialsPage() {
   });
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="mt">
       {/* Wide enough for the table this page exists for. It was capped at
           1000px like a page of prose, which meant a horizontal scrollbar on a
           screen with 900px of empty margin either side.
@@ -1657,7 +1648,7 @@ export default function MaterialsPage() {
                 Said out loud, so one sitting in somebody's queue is visible
                 from here rather than simply missing. */}
             {heldForReview.length > 0 && (
-              <p style={{ fontSize: 12.5, color: BRAND.amber, margin: "4px 0 0" }}>
+              <p style={{ fontSize: 12, color: BRAND.amber, margin: "4px 0 0" }}>
                 {heldForReview.length}{" "}
                 {heldForReview.length === 1 ? "handover is" : "handovers are"} waiting to be
                 released for ordering — {heldForReview.map((h) => h.jobId).join(", ")}
@@ -1666,7 +1657,7 @@ export default function MaterialsPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="mt-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
             <div style={{ marginTop: 6 }}>
@@ -1738,7 +1729,7 @@ export default function MaterialsPage() {
             background: BRAND.card,
             borderRadius: 8,
             padding: "8px 12px",
-            fontSize: 14,
+            fontSize: 13,
             fontFamily: "inherit",
             marginBottom: 16,
             boxSizing: "border-box",
@@ -1776,7 +1767,7 @@ export default function MaterialsPage() {
                   fontFamily: "inherit",
                   fontSize: 12,
                   fontWeight: orderSort === s.key ? 600 : 400,
-                  color: orderSort === s.key ? BRAND.ink : BRAND.blue,
+                  color: orderSort === s.key ? BRAND.ink : BRAND.green,
                   textDecoration: orderSort === s.key ? "none" : "underline",
                 }}
               >
@@ -1845,28 +1836,28 @@ export default function MaterialsPage() {
             )}
 
             {preOrderLines.length === 0 ? (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>Nothing pre-ordered right now.</p>
+              <p className="mt-sub">Nothing pre-ordered right now.</p>
             ) : (
               <div
                 style={{
                   overflowX: "auto",
                   background: BRAND.card,
                   border: `1px solid ${BRAND.line}`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                 }}
               >
                 <table style={{ borderCollapse: "collapse", width: "100%" }}>
                   <thead>
                     <tr>
-                      <th style={th}>CRM</th>
-                      <th style={th}>Project</th>
-                      <th style={th}>Size</th>
-                      <th style={{ ...th, textAlign: "right" }}>Qty</th>
-                      <th style={th}>Finish</th>
-                      <th style={th}>Substrate</th>
-                      <th style={th}>Supplier</th>
-                      <th style={th}>Status</th>
-                      <th style={th}></th>
+                      <th className="mt-th">CRM</th>
+                      <th className="mt-th">Project</th>
+                      <th className="mt-th">Size</th>
+                      <th className="mt-th" style={{ textAlign: "right" }}>Qty</th>
+                      <th className="mt-th">Finish</th>
+                      <th className="mt-th">Substrate</th>
+                      <th className="mt-th">Supplier</th>
+                      <th className="mt-th">Status</th>
+                      <th className="mt-th"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1877,13 +1868,13 @@ export default function MaterialsPage() {
                       return (
                         <Fragment key={p.id}>
                           <tr>
-                            <td style={td}>
+                            <td className="mt-td">
                               {p.hasHandover ? (
                                 <a
                                   href={`${HANDOVER_APP}/${encodeURIComponent(p.crm)}`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  style={{ color: BRAND.blue, textDecoration: "none", fontWeight: 600 }}
+                                  style={{ color: BRAND.green, textDecoration: "none", fontWeight: 600 }}
                                 >
                                   {p.crm}
                                 </a>
@@ -1896,10 +1887,10 @@ export default function MaterialsPage() {
                                 </span>
                               )}
                             </td>
-                            <td style={{ ...td, whiteSpace: "normal", minWidth: 140 }}>
+                            <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 140 }}>
                               {p.project || "—"}
                               {(p.loggedBy || p.note) && (
-                                <div style={{ fontSize: 11, color: BRAND.sub }}>
+                                <div className="mt-hint">
                                   {p.loggedBy ? p.loggedBy.split("@")[0] : ""}
                                   {p.loggedBy && p.note ? " · " : ""}
                                   {p.note || ""}
@@ -1914,27 +1905,27 @@ export default function MaterialsPage() {
                                 </div>
                               )}
                             </td>
-                            <td style={td}>{size(p)}</td>
-                            <td style={{ ...td, textAlign: "right", whiteSpace: "normal" }}>
+                            <td className="mt-td">{size(p)}</td>
+                            <td className="mt-td" style={{ textAlign: "right", whiteSpace: "normal" }}>
                               {p.quantity || "—"}
                               {/* Claimed by a job off its picking list — worth
                                   seeing before it lands, because it decides how
                                   much of the delivery is actually spare. */}
                               {p.reserved > 0 && (
-                                <div style={{ fontSize: 11, color: BRAND.blue }}>
+                                <div style={{ fontSize: 11, color: BRAND.green }}>
                                   {p.reserved} claimed ·{" "}
                                   {[...new Set((p.reservedBy || []).map((r) => r.jobId))].join(", ")}
                                 </div>
                               )}
                             </td>
-                            <td style={{ ...td, whiteSpace: "normal", minWidth: 140 }}>
+                            <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 140 }}>
                               {halves(p).finish || "—"}
                             </td>
-                            <td style={{ ...td, whiteSpace: "normal", minWidth: 100, color: BRAND.sub }}>
+                            <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 100, color: BRAND.sub }}>
                               {halves(p).substrate || "—"}
                             </td>
-                            <td style={{ ...td, color: BRAND.sub }}>{p.supplier || "—"}</td>
-                            <td style={td}>
+                            <td className="mt-td" style={{ color: BRAND.sub }}>{p.supplier || "—"}</td>
+                            <td className="mt-td">
                               {state === "completed" ? (
                                 <span style={{ color: BRAND.green, fontWeight: 500 }}>✓ Arrived</span>
                               ) : state === "ordered" ? (
@@ -1957,7 +1948,7 @@ export default function MaterialsPage() {
                                 with the rest of her work. What's left here is
                                 what only a pre-order can need: it never became
                                 a job, or it shouldn't have been typed. */}
-                            <td style={{ ...td, textAlign: "right" }}>
+                            <td className="mt-td" style={{ textAlign: "right" }}>
                               <span style={{ display: "inline-flex", gap: 6 }}>
                                 {/* Only until Alice buys it. After that the
                                     record is what a supplier was asked for,
@@ -1970,7 +1961,7 @@ export default function MaterialsPage() {
                                     }}
                                     disabled={busy || !canEdit}
                                     title="Put it right — the finish, the count, whatever's changed since"
-                                    style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                    className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                                   >
                                     {editId === p.id ? "Close" : "Edit"}
                                   </button>
@@ -1990,7 +1981,7 @@ export default function MaterialsPage() {
                                     onClick={() => preOrderAlreadyInStock(p.id)}
                                     disabled={busy || !canEdit}
                                     title="It's on the racks already — close this without ordering. Nothing is added to the register; the sheets are already on it, and the job claims them through its picking list when the handover is written."
-                                    style={{ ...btn, color: BRAND.green, opacity: busy ? 0.6 : 1 }}
+                                    className="mt-btn" style={{ color: BRAND.green, opacity: busy ? 0.6 : 1 }}
                                   >
                                     Already in stock
                                   </button>
@@ -2001,7 +1992,7 @@ export default function MaterialsPage() {
                                       onClick={() => movePreOrderToStock(p.id)}
                                       disabled={busy || !canEdit}
                                       title="The CRM never turned into a job, but the material is still coming — keep it as general stock when it lands"
-                                      style={{ ...btn, color: BRAND.blue, opacity: busy ? 0.6 : 1 }}
+                                      className="mt-btn" style={{ color: BRAND.green, opacity: busy ? 0.6 : 1 }}
                                     >
                                       Move to stock
                                     </button>
@@ -2009,7 +2000,7 @@ export default function MaterialsPage() {
                                       onClick={() => patchRow(p, { state: "cancelled" })}
                                       disabled={busy || !canEdit}
                                       title="Cancel this pre-order entirely — keeps the record"
-                                      style={{ ...btn, color: BRAND.sub, opacity: busy ? 0.6 : 1 }}
+                                      className="mt-btn" style={{ color: BRAND.sub, opacity: busy ? 0.6 : 1 }}
                                     >
                                       Cancel
                                     </button>
@@ -2022,7 +2013,7 @@ export default function MaterialsPage() {
                                   }}
                                   disabled={busy || !canEdit}
                                   title="Erase it — for a mis-entry, not for not needing it anymore"
-                                  style={{ ...btn, color: BRAND.red, opacity: busy ? 0.6 : 1 }}
+                                  className="mt-btn" style={{ color: BRAND.red, opacity: busy ? 0.6 : 1 }}
                                 >
                                   Delete
                                 </button>
@@ -2049,7 +2040,7 @@ export default function MaterialsPage() {
                           )}
                           {deleteId === p.id && (
                             <tr>
-                              <td colSpan={10} style={{ ...td, background: BRAND.bg }}>
+                              <td colSpan={10} className="mt-td" style={{ background: BRAND.bg }}>
                                 <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                                   <span style={{ color: BRAND.red }}>
                                     Type <strong>delete</strong> to permanently erase this pre-order:
@@ -2060,7 +2051,7 @@ export default function MaterialsPage() {
                                     onChange={(e) => setDeleteText(e.target.value)}
                                     style={{
                                       border: `1px solid ${BRAND.line}`,
-                                      borderRadius: 6,
+                                      borderRadius: 4,
                                       padding: "3px 8px",
                                       fontSize: 12,
                                       fontFamily: "inherit",
@@ -2070,14 +2061,11 @@ export default function MaterialsPage() {
                                   <button
                                     onClick={() => deletePreOrder(p.id)}
                                     disabled={busy || deleteText.trim().toLowerCase() !== "delete"}
-                                    style={{
-                                      ...btn,
-                                      background: BRAND.red,
+                                    className="mt-btn" style={{ background: BRAND.red,
                                       borderColor: BRAND.red,
                                       color: "#fff",
                                       opacity:
-                                        busy || deleteText.trim().toLowerCase() !== "delete" ? 0.5 : 1,
-                                    }}
+                                        busy || deleteText.trim().toLowerCase() !== "delete" ? 0.5 : 1 }}
                                   >
                                     {busy ? "Deleting…" : "Confirm delete"}
                                   </button>
@@ -2086,7 +2074,7 @@ export default function MaterialsPage() {
                                       setDeleteId(null);
                                       setDeleteText("");
                                     }}
-                                    style={{ ...btn, background: BRAND.card }}
+                                    className="mt-btn" style={{ background: BRAND.card }}
                                   >
                                     Cancel
                                   </button>
@@ -2122,7 +2110,7 @@ export default function MaterialsPage() {
                       key={p.id}
                       style={{
                         border: `1px dashed ${BRAND.line}`,
-                        borderLeft: `3px solid ${BRAND.blue}`,
+                        borderLeft: `3px solid ${BRAND.green}`,
                         borderRadius: 8,
                         background: BRAND.card,
                         padding: "8px 12px",
@@ -2139,7 +2127,7 @@ export default function MaterialsPage() {
                         {p.quantity ? `${p.quantity} × ` : ""}
                         {p.name || p.project || "—"}
                       </span>
-                      <span style={{ fontSize: 12, color: BRAND.sub }}>
+                      <span className="mt-meta">
                         raised by {String(p.review?.by || p.loggedBy || "").split("@")[0]}
                       </span>
                     </div>
@@ -2177,20 +2165,20 @@ export default function MaterialsPage() {
                       overflowX: "auto",
                       background: BRAND.card,
                       border: `1px solid ${BRAND.line}`,
-                      borderRadius: 10,
+                      borderRadius: 8,
                     }}
                   >
                     <table style={{ borderCollapse: "collapse", width: "100%" }}>
                       <thead>
                         <tr>
-                          <th style={th}>CRM</th>
-                          <th style={th}>Project</th>
-                          <th style={th}>Size</th>
-                          <th style={{ ...th, textAlign: "right" }}>Qty</th>
-                          <th style={th}>Finish</th>
-                          <th style={th}>Closed as</th>
-                          <th style={th}>By</th>
-                          <th style={th}></th>
+                          <th className="mt-th">CRM</th>
+                          <th className="mt-th">Project</th>
+                          <th className="mt-th">Size</th>
+                          <th className="mt-th" style={{ textAlign: "right" }}>Qty</th>
+                          <th className="mt-th">Finish</th>
+                          <th className="mt-th">Closed as</th>
+                          <th className="mt-th">By</th>
+                          <th className="mt-th"></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2202,25 +2190,25 @@ export default function MaterialsPage() {
                           const busy = pending[`pre:${p.id}`];
                           return (
                             <tr key={p.id}>
-                              <td style={{ ...td, color: BRAND.sub }}>{p.crm || "Stock"}</td>
-                              <td style={{ ...td, whiteSpace: "normal", minWidth: 160, color: BRAND.sub }}>
+                              <td className="mt-td" style={{ color: BRAND.sub }}>{p.crm || "Stock"}</td>
+                              <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 160, color: BRAND.sub }}>
                                 {p.project || "—"}
                               </td>
-                              <td style={{ ...td, color: BRAND.sub }}>{size(p)}</td>
-                              <td style={{ ...td, textAlign: "right", color: BRAND.sub }}>
+                              <td className="mt-td" style={{ color: BRAND.sub }}>{size(p)}</td>
+                              <td className="mt-td" style={{ textAlign: "right", color: BRAND.sub }}>
                                 {p.quantity || "—"}
                               </td>
-                              <td style={{ ...td, whiteSpace: "normal", color: BRAND.sub }}>
+                              <td className="mt-td" style={{ whiteSpace: "normal", color: BRAND.sub }}>
                                 {halves(p).finish || p.name || "—"}
                               </td>
-                              <td style={td} title={closed.hint}>
+                              <td className="mt-td" title={closed.hint}>
                                 {closed.label}
                               </td>
-                              <td style={{ ...td, color: BRAND.sub, whiteSpace: "nowrap" }}>
+                              <td className="mt-td" style={{ color: BRAND.sub, whiteSpace: "nowrap" }}>
                                 {p.resolvedBy ? p.resolvedBy.split("@")[0] : "—"}
                                 {p.resolvedAt ? ` · ${fmtDay(p.resolvedAt)}` : ""}
                               </td>
-                              <td style={{ ...td, textAlign: "right" }}>
+                              <td className="mt-td" style={{ textAlign: "right" }}>
                                 <button
                                   onClick={() => reopenPreOrder(p.id)}
                                   disabled={busy || !canEdit}
@@ -2229,7 +2217,7 @@ export default function MaterialsPage() {
                                       ? "Put it back on the board, and take the material back off the register"
                                       : "Put it back on the board, waiting to be ordered"
                                   }
-                                  style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                  className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                                 >
                                   {busy ? "Reopening…" : "Reopen"}
                                 </button>
@@ -2247,7 +2235,7 @@ export default function MaterialsPage() {
         )}
 
         {!loading && view !== "preorders" && lines.length === 0 && (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
+          <p className="mt-sub">
             {all.length === 0
               ? "Nothing handed over yet."
               : view === "outstanding"
@@ -2268,7 +2256,7 @@ export default function MaterialsPage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               padding: "12px 14px",
               fontSize: 13,
               marginBottom: 16,
@@ -2339,7 +2327,7 @@ export default function MaterialsPage() {
                   {[...new Set(g.rows.map((r) => r.jobId))].join(", ")}
                   <button
                     onClick={() => setBatchOpen(open ? null : g.key)}
-                    style={{ ...btn, marginLeft: 8, padding: "1px 8px", fontSize: 11 }}
+                    className="mt-btn" style={{ marginLeft: 8, padding: "1px 8px", fontSize: 11 }}
                   >
                     {open ? "Hide" : `Show the ${g.rows.length}`}
                   </button>
@@ -2355,7 +2343,7 @@ export default function MaterialsPage() {
                         marginTop: 6,
                         background: BRAND.card,
                         border: `1px solid ${BRAND.line}`,
-                        borderRadius: 6,
+                        borderRadius: 4,
                       }}
                     >
                       <tbody>
@@ -2364,7 +2352,7 @@ export default function MaterialsPage() {
                             <td style={{ padding: "3px 12px 3px 8px", fontWeight: 600 }}>
                               {r.jobId}
                               {r.isPreOrder && (
-                                <span style={{ marginLeft: 5, fontSize: 10, color: BRAND.amber }}>
+                                <span style={{ marginLeft: 5, fontSize: 11, color: BRAND.amber }}>
                                   pre-order
                                 </span>
                               )}
@@ -2414,24 +2402,24 @@ export default function MaterialsPage() {
               overflowX: "auto",
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
             }}
           >
             <table style={{ borderCollapse: "collapse", width: "100%" }}>
               <thead>
                 <tr>
-                  <th style={th}>Job</th>
-                  <th style={th}>Project</th>
-                  <th style={th}>Material</th>
-                  <th style={{ ...th, textAlign: "right" }}>Qty</th>
-                  <th style={th}>Supplier</th>
-                  <th style={th}>PO</th>
-                  <th style={th} title="The supplier's own order confirmation or sales number">
+                  <th className="mt-th">Job</th>
+                  <th className="mt-th">Project</th>
+                  <th className="mt-th">Material</th>
+                  <th className="mt-th" style={{ textAlign: "right" }}>Qty</th>
+                  <th className="mt-th">Supplier</th>
+                  <th className="mt-th">PO</th>
+                  <th className="mt-th" title="The supplier's own order confirmation or sales number">
                     OC
                   </th>
-                  <th style={th}>Ordered</th>
-                  <th style={th}>Arrived</th>
-                  <th style={{ ...th, textAlign: "right" }}>Lead</th>
+                  <th className="mt-th">Ordered</th>
+                  <th className="mt-th">Arrived</th>
+                  <th className="mt-th" style={{ textAlign: "right" }}>Lead</th>
                   <th style={{ ...th, ...stickyEnd(BRAND.card), zIndex: 2 }} />
                 </tr>
               </thead>
@@ -2450,9 +2438,9 @@ export default function MaterialsPage() {
                     // itself never changes shape.
                     <Fragment key={key}>
                     <tr style={pre ? { background: "#fdf8ee" } : undefined}>
-                      <td style={cell}>
+                      <td className="mt-td">
                         {sameJobAbove ? (
-                          <span style={{ color: "#cfcac0" }}>↳</span>
+                          <span className="mt-cont">↳</span>
                         ) : pre && !m.hasHandover ? (
                           <span style={{ fontWeight: 600 }}>{m.jobId}</span>
                         ) : (
@@ -2460,7 +2448,7 @@ export default function MaterialsPage() {
                             href={`${HANDOVER_APP}/${encodeURIComponent(m.jobId)}`}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: BRAND.blue, textDecoration: "none", fontWeight: 600 }}
+                            style={{ color: BRAND.green, textDecoration: "none", fontWeight: 600 }}
                           >
                             {m.jobId}
                           </a>
@@ -2469,7 +2457,7 @@ export default function MaterialsPage() {
                           <span
                             style={{
                               marginLeft: 5,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: 600,
                               color: BRAND.amber,
                               border: `1px solid ${BRAND.amber}`,
@@ -2481,30 +2469,30 @@ export default function MaterialsPage() {
                           </span>
                         )}
                       </td>
-                      <td style={{ ...cell, whiteSpace: "normal", minWidth: 130 }}>
+                      <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 130 }}>
                         {sameJobAbove ? "" : m.project || "—"}
                       </td>
-                      <td style={{ ...cell, whiteSpace: "normal", minWidth: 160 }}>
+                      <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 160 }}>
                         {finish || m.name || "—"}
                         {substrate && (
                           <span style={{ color: BRAND.sub }}> on {substrate}</span>
                         )}
-                        <div style={{ fontSize: 11, color: BRAND.sub }}>{size(m)}</div>
+                        <div className="mt-hint">{size(m)}</div>
                       </td>
-                      <td style={{ ...cell, textAlign: "right" }}>{orderQty(m) || m.quantity || "—"}</td>
+                      <td className="mt-td" style={{ textAlign: "right" }}>{orderQty(m) || m.quantity || "—"}</td>
                       {/* Nobody supplied it — it came off a rack. Saying so in
                           the supplier column, rather than "Stock", keeps the
                           register out of a question about buying. */}
-                      <td style={{ ...cell, color: BRAND.sub }}>
+                      <td className="mt-td" style={{ color: BRAND.sub }}>
                         {m.fromStock ? "Off the rack" : m.supplier || "—"}
                       </td>
-                      <td style={cell}>{m.poNumber || "—"}</td>
-                      <td style={cell}>{m.ocNumber || "—"}</td>
+                      <td className="mt-td">{m.poNumber || "—"}</td>
+                      <td className="mt-td">{m.ocNumber || "—"}</td>
                       {/* A stock line was never ordered from anybody — it was
                           fetched off a rack and confirmed, so there's no lead
                           to quote and a zero would be a lie.
  */}
-                      <td style={{ ...cell, color: BRAND.sub, whiteSpace: "nowrap" }}>
+                      <td className="mt-td" style={{ color: BRAND.sub, whiteSpace: "nowrap" }}>
                         {m.fromStock || !m.orderedAt ? (
                           "—"
                         ) : (
@@ -2516,7 +2504,7 @@ export default function MaterialsPage() {
                           </>
                         )}
                       </td>
-                      <td style={{ ...cell, color: BRAND.sub, whiteSpace: "nowrap" }}>
+                      <td className="mt-td" style={{ color: BRAND.sub, whiteSpace: "nowrap" }}>
                         {m.completedAt ? (
                           <>
                             {fmtStamp(m.completedAt)}
@@ -2528,7 +2516,7 @@ export default function MaterialsPage() {
                           "—"
                         )}
                       </td>
-                      <td style={{ ...cell, textAlign: "right", whiteSpace: "nowrap" }}>
+                      <td className="mt-td" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {m.fromStock ? (
                           <span style={{ color: BRAND.sub }}>stock</span>
                         ) : days === null ? (
@@ -2554,7 +2542,7 @@ export default function MaterialsPage() {
                           <button
                             onClick={() => openHistory(m)}
                             title="The job, the dates, and who changed this line"
-                            style={{ ...btn, marginRight: 6, color: BRAND.sub }}
+                            className="mt-btn" style={{ marginRight: 6, color: BRAND.sub }}
                           >
                             Details
                           </button>
@@ -2564,7 +2552,7 @@ export default function MaterialsPage() {
                             onClick={() => setLine(m.jobId, m.id, { state: "ordered" })}
                             disabled={busy || !canEdit}
                             title="Put it back on order — booked in by mistake"
-                            style={{ ...btn, color: BRAND.sub, opacity: busy ? 0.6 : 1 }}
+                            className="mt-btn" style={{ color: BRAND.sub, opacity: busy ? 0.6 : 1 }}
                           >
                             Undo
                           </button>
@@ -2573,7 +2561,7 @@ export default function MaterialsPage() {
                     </tr>
                     {history?.key === `${m.jobId}:${m.id}` && (
                       <tr>
-                        <td colSpan={11} style={{ ...td, background: "#faf9f6", whiteSpace: "normal" }}>
+                        <td colSpan={11} className="mt-td" style={{ background: "#faf9f6", whiteSpace: "normal" }}>
                           <LineHistory
                             brand={BRAND}
                             state={history}
@@ -2601,24 +2589,24 @@ export default function MaterialsPage() {
               overflowX: "auto",
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
             }}
           >
             <table style={{ borderCollapse: "collapse", width: "100%" }}>
               <thead>
                 <tr>
-                  <th style={th}>Job</th>
-                  <th style={th}>Project</th>
-                  <th style={th}>Size</th>
-                  <th style={{ ...th, textAlign: "right" }}>Qty</th>
-                  <th style={th}>Finish</th>
-                  <th style={th}>Substrate</th>
-                  <th style={th}>Supplier</th>
-                  <th style={th}>PO</th>
-                  <th style={th} title="The supplier's own order confirmation or sales number">
+                  <th className="mt-th">Job</th>
+                  <th className="mt-th">Project</th>
+                  <th className="mt-th">Size</th>
+                  <th className="mt-th" style={{ textAlign: "right" }}>Qty</th>
+                  <th className="mt-th">Finish</th>
+                  <th className="mt-th">Substrate</th>
+                  <th className="mt-th">Supplier</th>
+                  <th className="mt-th">PO</th>
+                  <th className="mt-th" title="The supplier's own order confirmation or sales number">
                     OC
                   </th>
-                  <th style={th}>Expected</th>
+                  <th className="mt-th">Expected</th>
                   <th style={{ ...th, ...stickyEnd(BRAND.card), zIndex: 2 }}>Status</th>
                 </tr>
               </thead>
@@ -2644,9 +2632,9 @@ export default function MaterialsPage() {
                       // as one that has.
                       style={pre ? { background: "#fdf8ee" } : undefined}
                     >
-                      <td style={{ ...td, borderBottom: sameJobBelow ? "none" : td.borderBottom }}>
+                      <td className="mt-td" style={{ borderBottom: sameJobBelow ? "none" : td.borderBottom }}>
                         {sameJobAbove ? (
-                          <span style={{ color: "#cfcac0" }} title={`Still ${m.jobId}`}>
+                          <span className="mt-cont" title={`Still ${m.jobId}`}>
                             ↳
                           </span>
                         ) : pre && !m.hasHandover ? (
@@ -2658,7 +2646,7 @@ export default function MaterialsPage() {
                             href={`${HANDOVER_APP}/${encodeURIComponent(m.jobId)}`}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: BRAND.blue, textDecoration: "none", fontWeight: 600 }}
+                            style={{ color: BRAND.green, textDecoration: "none", fontWeight: 600 }}
                           >
                             {m.jobId}
                           </a>
@@ -2672,7 +2660,7 @@ export default function MaterialsPage() {
                             }
                             style={{
                               marginLeft: 5,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: 600,
                               letterSpacing: "0.03em",
                               color: BRAND.amber,
@@ -2685,18 +2673,15 @@ export default function MaterialsPage() {
                           </span>
                         )}
                         {m.fibreCement && (
-                          <span style={{ marginLeft: 5, fontSize: 10, color: BRAND.sub, border: `1px solid ${BRAND.line}`, borderRadius: 4, padding: "0 4px" }}>
+                          <span style={{ marginLeft: 5, fontSize: 11, color: BRAND.sub, border: `1px solid ${BRAND.line}`, borderRadius: 4, padding: "0 4px" }}>
                             FC
                           </span>
                         )}
                       </td>
                       <td
-                        style={{
-                          ...td,
-                          whiteSpace: "normal",
+                        className="mt-td" style={{ whiteSpace: "normal",
                           minWidth: 140,
-                          borderBottom: sameJobBelow ? "none" : td.borderBottom,
-                        }}
+                          borderBottom: sameJobBelow ? "none" : td.borderBottom }}
                       >
                         {sameJobAbove ? "" : m.project || "—"}
                         {/* Who asked for it and why, since there's no handover
@@ -2750,7 +2735,7 @@ export default function MaterialsPage() {
                             fortnight ago. That's the thing that decides what to
                             ring about first. */}
                         {!pre && !sameJobAbove && m.sentAt && (
-                          <div style={{ fontSize: 11, color: BRAND.sub }}>
+                          <div className="mt-hint">
                             {/* Named, not assumed to be Mitch: of the five
                                 jobs on Outstanding today, four were sent by
                                 Sarah. */}
@@ -2776,7 +2761,7 @@ export default function MaterialsPage() {
                               fontSize: 11,
                               background: "#fdf3e3",
                               border: `1px solid ${BRAND.amber}`,
-                              borderRadius: 6,
+                              borderRadius: 4,
                               padding: "4px 7px",
                               whiteSpace: "normal",
                               maxWidth: 280,
@@ -2809,7 +2794,7 @@ export default function MaterialsPage() {
                           </div>
                         )}
                         {pre && !sameJobAbove && (m.loggedBy || m.note || m.loggedAt) && (
-                          <div style={{ fontSize: 11, color: BRAND.sub }}>
+                          <div className="mt-hint">
                             {m.loggedAt && (
                               <span title={`Asked for ${fmtStamp(m.loggedAt)}`}>
                                 asked for {fmtStamp(m.loggedAt)}
@@ -2827,14 +2812,14 @@ export default function MaterialsPage() {
                           </div>
                         )}
                       </td>
-                      <td style={td}>{size(m)}</td>
-                      <td style={{ ...td, textAlign: "right", whiteSpace: "normal" }}>
+                      <td className="mt-td">{size(m)}</td>
+                      <td className="mt-td" style={{ textAlign: "right", whiteSpace: "normal" }}>
                         {/* What to buy, not what the nest needs — they differ
                             whenever spare was asked for, and buying is what
                             this board is for. */}
                         {orderQty(m) || m.quantity || "—"}
                         {countOf(m.spare) > 0 && (
-                          <div style={{ fontSize: 11, color: BRAND.sub }}>
+                          <div className="mt-hint">
                             {countOf(m.quantity)} + {countOf(m.spare)} spare
                           </div>
                         )}
@@ -2846,7 +2831,7 @@ export default function MaterialsPage() {
                           </div>
                         )}
                       </td>
-                      <td style={{ ...td, whiteSpace: "normal", minWidth: 140 }}>
+                      <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 140 }}>
                         {halves(m).finish || "—"}
                         {/* Not a board off the material list — something to go
                             and find. Marked, because "ring around for this
@@ -2857,11 +2842,11 @@ export default function MaterialsPage() {
                             title="A custom one-off — no stock item, nothing on the racks. Source it, PO it, book it in like any other order."
                             style={{
                               marginLeft: 5,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: 600,
                               letterSpacing: "0.03em",
-                              color: BRAND.blue,
-                              border: `1px solid ${BRAND.blue}`,
+                              color: BRAND.green,
+                              border: `1px solid ${BRAND.green}`,
                               borderRadius: 4,
                               padding: "0 4px",
                               whiteSpace: "nowrap",
@@ -2881,7 +2866,7 @@ export default function MaterialsPage() {
                             title="Pressed here, not bought pressed. Order the raw board and the decorative face separately — usually different suppliers and different lead times."
                             style={{
                               marginLeft: 5,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: 600,
                               letterSpacing: "0.03em",
                               color: "#6b3fa0",
@@ -2912,7 +2897,7 @@ export default function MaterialsPage() {
                               borderRadius: 4,
                               color: BRAND.amber,
                               cursor: "pointer",
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: 600,
                               fontFamily: "inherit",
                               padding: "0 4px",
@@ -2923,10 +2908,10 @@ export default function MaterialsPage() {
                           </button>
                         )}
                       </td>
-                      <td style={{ ...td, whiteSpace: "normal", minWidth: 100, color: BRAND.sub }}>
+                      <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 100, color: BRAND.sub }}>
                         {halves(m).substrate || "—"}
                       </td>
-                      <td style={{ ...td, color: BRAND.sub }}>
+                      <td className="mt-td" style={{ color: BRAND.sub }}>
                         {m.fromStock ? "Off the rack" : m.supplier || "—"}
                       </td>
                       {/* The supplier's order number. Nothing in the job says
@@ -2934,7 +2919,7 @@ export default function MaterialsPage() {
                           is placed — and from then on it's what the warehouse
                           matches a delivery docket against. Stock never has
                           one: nothing was bought. */}
-                      <td style={td}>
+                      <td className="mt-td">
                         {m.fromStock ? (
                           <span style={{ color: BRAND.sub }}>—</span>
                         ) : (
@@ -2969,7 +2954,7 @@ export default function MaterialsPage() {
                                 style={{
                                   width: 90,
                                   border: `1px solid ${changed ? BRAND.amber : BRAND.line}`,
-                                  borderRadius: 6,
+                                  borderRadius: 4,
                                   padding: "2px 6px",
                                   fontSize: 12,
                                   fontFamily: "inherit",
@@ -3007,7 +2992,7 @@ export default function MaterialsPage() {
                       </td>
                       {/* Theirs, beside ours. Same rules: typed once where the
                           order is placed, and read by whoever has to chase it. */}
-                      <td style={td}>
+                      <td className="mt-td">
                         {m.fromStock ? (
                           <span style={{ color: BRAND.sub }}>—</span>
                         ) : (
@@ -3042,7 +3027,7 @@ export default function MaterialsPage() {
                                 style={{
                                   width: 90,
                                   border: `1px solid ${changed ? BRAND.amber : BRAND.line}`,
-                                  borderRadius: 6,
+                                  borderRadius: 4,
                                   padding: "2px 6px",
                                   fontSize: 12,
                                   fontFamily: "inherit",
@@ -3052,7 +3037,7 @@ export default function MaterialsPage() {
                           })()
                         )}
                       </td>
-                      <td style={td}>
+                      <td className="mt-td">
                         {/* A date that's been and gone on something still
                             waiting is the whole point of the column. Marked
                             rather than left to be spotted by reading. */}
@@ -3086,7 +3071,7 @@ export default function MaterialsPage() {
                               style={{
                                 border: `1px solid ${overdue ? BRAND.red : BRAND.line}`,
                                 color: overdue ? BRAND.red : "inherit",
-                                borderRadius: 6,
+                                borderRadius: 4,
                                 padding: "2px 6px",
                                 fontSize: 12,
                                 fontFamily: "inherit",
@@ -3133,7 +3118,7 @@ export default function MaterialsPage() {
                           <button
                             onClick={() => openHistory(m)}
                             title="The job, the dates, and who changed this line"
-                            style={{ ...btn, marginRight: 6, color: BRAND.sub }}
+                            className="mt-btn" style={{ marginRight: 6, color: BRAND.sub }}
                           >
                             Details
                           </button>
@@ -3146,7 +3131,7 @@ export default function MaterialsPage() {
                                 ? "Put this line right — the board, the size, the count, the supplier"
                                 : "Ordered — the material is fixed, but you can add another PO"
                             }
-                            style={{ ...btn, marginRight: 6 }}
+                            className="mt-btn" style={{ marginRight: 6 }}
                           >
                             {editLine === key ? "Close" : state === "to_order" ? "Edit" : "+ PO"}
                           </button>
@@ -3178,13 +3163,10 @@ export default function MaterialsPage() {
                                 onClick={() => undoArrival(m)}
                                 disabled={busy || !canEdit}
                                 title="Booked in by mistake — takes it back off the register and reopens the order"
-                                style={{
-                                  ...btn,
-                                  background: BRAND.red,
+                                className="mt-btn" style={{ background: BRAND.red,
                                   borderColor: BRAND.red,
                                   color: "#fff",
-                                  opacity: busy ? 0.6 : 1,
-                                }}
+                                  opacity: busy ? 0.6 : 1 }}
                               >
                                 Undo
                               </button>
@@ -3195,7 +3177,7 @@ export default function MaterialsPage() {
                                 onClick={() => patchRow(m, { state: "ordered" })}
                                 disabled={busy || !canEdit}
                                 title="Ordered with the supplier — same as any other line"
-                                style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                               >
                                 Ordered
                               </button>
@@ -3218,7 +3200,7 @@ export default function MaterialsPage() {
                                 onClick={() => preOrderAlreadyInStock(m.id)}
                                 disabled={busy || !canEdit}
                                 title="It's on the racks already — close this without ordering. Nothing is added to the register; the sheets are already on it."
-                                style={{ ...btn, color: BRAND.green, opacity: busy ? 0.6 : 1 }}
+                                className="mt-btn" style={{ color: BRAND.green, opacity: busy ? 0.6 : 1 }}
                               >
                                 Already in stock
                               </button>
@@ -3247,13 +3229,13 @@ export default function MaterialsPage() {
                                       style={{
                                         width: 54,
                                         border: `1px solid ${draft ? BRAND.amber : BRAND.line}`,
-                                        borderRadius: 6,
+                                        borderRadius: 4,
                                         padding: "2px 6px",
                                         fontSize: 12,
                                         fontFamily: "inherit",
                                       }}
                                     />
-                                    <span style={{ fontSize: 11, color: BRAND.sub }}>
+                                    <span className="mt-hint">
                                       of {m.quantity || "—"}
                                     </span>
                                     <button
@@ -3267,13 +3249,10 @@ export default function MaterialsPage() {
                                       }}
                                       disabled={busy || !canEdit}
                                       title="It's here — fills any job that claimed it, the rest goes to stock"
-                                      style={{
-                                        ...btn,
-                                        background: BRAND.green,
+                                      className="mt-btn" style={{ background: BRAND.green,
                                         borderColor: BRAND.green,
                                         color: "#fff",
-                                        opacity: busy ? 0.6 : 1,
-                                      }}
+                                        opacity: busy ? 0.6 : 1 }}
                                     >
                                       Arrived
                                     </button>
@@ -3283,13 +3262,10 @@ export default function MaterialsPage() {
                               <button
                                 onClick={() => patchRow(m, { state: "to_order" })}
                                 disabled={busy || !canEdit}
-                                style={{
-                                  ...btn,
-                                  background: BRAND.red,
+                                className="mt-btn" style={{ background: BRAND.red,
                                   borderColor: BRAND.red,
                                   color: "#fff",
-                                  opacity: busy ? 0.6 : 1,
-                                }}
+                                  opacity: busy ? 0.6 : 1 }}
                                 title="Back to to-order"
                               >
                                 Undo
@@ -3308,13 +3284,10 @@ export default function MaterialsPage() {
                               <button
                                 onClick={() => setLine(m.jobId, m.id, { state: "to_order" })}
                                 disabled={busy}
-                                style={{
-                                  ...btn,
-                                  background: BRAND.red,
+                                className="mt-btn" style={{ background: BRAND.red,
                                   borderColor: BRAND.red,
                                   color: "#fff",
-                                  opacity: busy ? 0.6 : 1,
-                                }}
+                                  opacity: busy ? 0.6 : 1 }}
                               >
                                 Undo
                               </button>
@@ -3419,7 +3392,7 @@ export default function MaterialsPage() {
                                 }
                                 disabled={busy}
                                 title="Not on the rack after all — ordered it instead"
-                                style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                               >
                                 Ordered
                               </button>
@@ -3441,13 +3414,10 @@ export default function MaterialsPage() {
                                     ? "We have it and it's this job's. Records the check against your name and marks the line in. A custom one-off never goes on the register, so there's nothing to reserve."
                                     : "It's on the rack and it's this job's. Records the check against your name, marks the line in, and the register keeps these sheets reserved for this job until it's scheduled."
                                 }
-                                style={{
-                                  ...btn,
-                                  background: BRAND.green,
+                                className="mt-btn" style={{ background: BRAND.green,
                                   borderColor: BRAND.green,
                                   color: "#fff",
-                                  opacity: busy ? 0.6 : 1,
-                                }}
+                                  opacity: busy ? 0.6 : 1 }}
                               >
                                 Confirm stock
                               </button>
@@ -3459,7 +3429,7 @@ export default function MaterialsPage() {
                               <button
                                 onClick={() => setLine(m.jobId, m.id, { state: "ordered" })}
                                 disabled={busy}
-                                style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                               >
                                 Ordered
                               </button>
@@ -3497,7 +3467,7 @@ export default function MaterialsPage() {
                                     ? "We already have this one — claim it instead of buying it. Someone still confirms it's there, and nothing goes on the register."
                                     : "It's already on the racks — claim it off stock instead of buying it. Someone still confirms it's there."
                                 }
-                                style={{ ...btn, opacity: busy ? 0.6 : 1 }}
+                                className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
                               >
                                 From stock
                               </button>
@@ -3553,13 +3523,13 @@ export default function MaterialsPage() {
                                         style={{
                                           width: 54,
                                           border: `1px solid ${changed ? BRAND.amber : BRAND.line}`,
-                                          borderRadius: 6,
+                                          borderRadius: 4,
                                           padding: "2px 6px",
                                           fontSize: 12,
                                           fontFamily: "inherit",
                                         }}
                                       />
-                                      <span style={{ fontSize: 11, color: BRAND.sub }}>
+                                      <span className="mt-hint">
                                         of {orderQty(m) || m.quantity || "—"}
                                       </span>
                                       {/* An explicit way to commit it. Relying
@@ -3570,13 +3540,10 @@ export default function MaterialsPage() {
                                         <button
                                           onClick={save}
                                           disabled={busy}
-                                          style={{
-                                            ...btn,
-                                            background: BRAND.amber,
+                                          className="mt-btn" style={{ background: BRAND.amber,
                                             borderColor: BRAND.amber,
                                             color: "#fff",
-                                            opacity: busy ? 0.6 : 1,
-                                          }}
+                                            opacity: busy ? 0.6 : 1 }}
                                         >
                                           Save
                                         </button>
@@ -3587,13 +3554,10 @@ export default function MaterialsPage() {
                                 <button
                                   onClick={() => setLine(m.jobId, m.id, { state: "completed" })}
                                   disabled={busy}
-                                  style={{
-                                    ...btn,
-                                    background: BRAND.green,
+                                  className="mt-btn" style={{ background: BRAND.green,
                                     borderColor: BRAND.green,
                                     color: "#fff",
-                                    opacity: busy ? 0.6 : 1,
-                                  }}
+                                    opacity: busy ? 0.6 : 1 }}
                                   title="All in — closes the line whatever the count says"
                                 >
                                   All in
@@ -3601,13 +3565,10 @@ export default function MaterialsPage() {
                                 <button
                                   onClick={() => setLine(m.jobId, m.id, { state: "to_order", receivedQty: "" })}
                                   disabled={busy}
-                                  style={{
-                                    ...btn,
-                                    background: BRAND.red,
+                                  className="mt-btn" style={{ background: BRAND.red,
                                     borderColor: BRAND.red,
                                     color: "#fff",
-                                    opacity: busy ? 0.6 : 1,
-                                  }}
+                                    opacity: busy ? 0.6 : 1 }}
                                   title="Back to to-order"
                                 >
                                   Undo
@@ -3625,13 +3586,10 @@ export default function MaterialsPage() {
                                 <button
                                   onClick={() => setLine(m.jobId, m.id, { state: "ordered" })}
                                   disabled={busy}
-                                  style={{
-                                    ...btn,
-                                    background: BRAND.red,
+                                  className="mt-btn" style={{ background: BRAND.red,
                                     borderColor: BRAND.red,
                                     color: "#fff",
-                                    opacity: busy ? 0.6 : 1,
-                                  }}
+                                    opacity: busy ? 0.6 : 1 }}
                                 >
                                   Undo
                                 </button>
@@ -3674,7 +3632,7 @@ export default function MaterialsPage() {
                     </tr>
                     {history?.key === `${m.jobId}:${m.id}` && (
                       <tr>
-                        <td colSpan={11} style={{ ...td, background: "#faf9f6", whiteSpace: "normal" }}>
+                        <td colSpan={11} className="mt-td" style={{ background: "#faf9f6", whiteSpace: "normal" }}>
                           <LineHistory
                             brand={BRAND}
                             state={history}
@@ -3685,7 +3643,7 @@ export default function MaterialsPage() {
                     )}
                     {editLine === key && (
                       <tr>
-                        <td colSpan={11} style={{ ...td, background: "#faf9f6", whiteSpace: "normal" }}>
+                        <td colSpan={11} className="mt-td" style={{ background: "#faf9f6", whiteSpace: "normal" }}>
                           <LineEditor
                             brand={BRAND}
                             line={{ ...m, ...halves(m) }}

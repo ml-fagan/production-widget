@@ -1,0 +1,204 @@
+/*
+ * /materials, on tokens. Step 5 of the visual consistency brief, taken
+ * before /allocation at Mick's request.
+ *
+ * The biggest board converted so far: 3714 lines, 268 inline blocks, 235
+ * elements carrying a style attribute. Three objects — btn, th and td — are
+ * spread into sixty of them between them, and `cell` is a td with one border
+ * turned off.
+ *
+ * Measured before conversion, in the same dev environment, against real
+ * data:
+ *
+ *   fontSizes   12 x110, 11 x37, 13 x15, 9 x4, 10px x4, 14px x1
+ *   families    Inter x291                      clean already
+ *   textColors  muted x65, ink x51, amber x9, faint x7,
+ *               BLUE x5, #cfcac0 x3
+ *   bg          card x57, DISABLED GREY x16, nav x12, tint x3
+ *   radii       8 x44, 6px x25, nav x10, 4 x6, 10px x1
+ *   paddings    5px 10px x99, 4px 10px x26, 2px 6px x25, 6px 10px x11
+ *   inlineStyled 235
+ *
+ * The brief names two things for this board: the 12.5px size, and giving the
+ * disabled controls a real disabled style. There were sixteen of those, not
+ * fourteen — the count was taken signed out, and the brief says so.
+ */
+
+/* --- Element rules, first and inside :where() --------------------------
+ * At the top so every class below beats them. `font: inherit` is a shorthand
+ * carrying font-size and weighs the same as a single class; at the bottom of
+ * a file it wins on source order and every control takes the inherited size.
+ * That shipped twice before it was caught. See app/shared.css.
+ */
+
+.mt :where(input, select, button, textarea) {
+  font: inherit;
+}
+
+.mt :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/*
+ * A disabled control, as part of the system rather than as a fault.
+ *
+ * Chrome paints its own rgba(239, 239, 239, 0.3) on anything disabled that
+ * has no background of its own — sixteen elements here, 125 on /warehouse.
+ * It reads as something broken rather than something not available yet.
+ */
+.mt :where(button, input, select, textarea):disabled {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: default;
+}
+
+/* --- The page ----------------------------------------------------------- */
+
+.mt {
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.mt-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* --- The table ----------------------------------------------------------
+ * Eleven columns on a board Alice reads all day, so it is a table rather
+ * than a stack of cards.
+ */
+
+.mt-th {
+  font-weight: 600;
+  font-size: var(--t-xs);
+  text-align: left;
+  /* Was 6px 10px. */
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/*
+ * Was 5px 10px, on ninety-nine cells.
+ *
+ * The brief gives two density classes and assigns the dense one to /board
+ * alone — "it is a grid with hundreds of cells and genuinely needs the
+ * tightness" — and every other board the normal one. So this is --pad-row,
+ * and the rows get two pixels taller. It is the one change here somebody
+ * will notice straight away; worth a look before the next board.
+ */
+.mt-td {
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+/* A row continued below, so the cell gives up its rule. */
+.mt-td-joined {
+  border-bottom: none;
+}
+
+/* --- Controls ----------------------------------------------------------- */
+
+.mt-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r);
+  /* Was 4px 10px. */
+  padding: var(--pad-row);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The action colour, in place of the electric blue. */
+.mt-btn-act {
+  color: var(--green);
+}
+
+.mt-btn-go {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+}
+
+.mt-btn-bad {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.mt-btn-quiet {
+  color: var(--muted);
+}
+
+/*
+ * The small chips in a row — a supplier, a state, a count. Twenty-five of
+ * them at a 6px radius, which is in neither of the two the brief keeps.
+ * --r-sm is exactly what they are: an inline tag inside a dense row.
+ */
+.mt-chip {
+  border-radius: var(--r-sm);
+  padding: var(--pad-dense);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+/* --- Panels ------------------------------------------------------------- */
+
+.mt-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-card);
+}
+
+/* --- Muted text, written over and over ---------------------------------- */
+
+.mt-hint {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.mt-meta {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.mt-sub {
+  font-size: var(--t-base);
+  color: var(--muted);
+}
+
+/*
+ * The arrow marking a line that belongs to the job above it. It was
+ * #cfcac0, which is in no palette — the nearest thing the token set has to
+ * "present but recessive" is --faint, which is what it is for.
+ */
+.mt-cont {
+  color: var(--faint);
+}
+
+/*
+ * A section label over a block of detail. Was 10px, below the floor the
+ * brief sets, on a board whose body text is already small.
+ */
+.mt-label {
+  font-size: var(--t-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
