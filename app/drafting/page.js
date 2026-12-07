@@ -10,6 +10,7 @@ import { auth, firebaseConfigured } from "../../lib/firebaseClient.js";
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { refreshLoop } from "../../lib/refresh.js";
+import "./drafting.css";
 import {
   BANDS,
   bandOf,
@@ -49,13 +50,15 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
   // Accounts. Pink so the two halves of the board are told apart at a glance
   // without reading a column — they answer different questions and the action
   // on them is different.
-  pink: "#a8336d",
-  pinkSoft: "#fdf2f7",
+  /* Was #a8336d, the only cold-adjacent accent in a warm palette and on
+     no other board. These rows are accounts nobody has rung, which is
+     what amber means everywhere else here. */
+  pink: "#a86b12",
+  pinkSoft: "#fdf4e6",
 };
 
 const REFRESH_MS = 15 * 60 * 1000;
@@ -264,16 +267,7 @@ export default function DraftingPage() {
   };
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: 24,
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="dr">
       <div style={{ maxWidth: PAGE_WIDTH, margin: "0 auto" }}>
         <header
           style={{
@@ -287,9 +281,7 @@ export default function DraftingPage() {
           }}
         >
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, letterSpacing: "-0.01em" }}>
-              Tasks
-            </h1>
+            <h1 className="dr-title">Drafting</h1>
             <p style={{ fontSize: 13, color: BRAND.sub, margin: "2px 0 0" }}>
               {drawingsCount} {drawingsCount === 1 ? "set" : "sets"} out with clients
               {accountsCount > 0 && (
@@ -318,7 +310,7 @@ export default function DraftingPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="dr-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Reading…" : "Refresh"}
             </button>
             {/* The age of the cache rather than the time of day: a register
@@ -370,12 +362,9 @@ export default function DraftingPage() {
             <button
               key={p.key}
               onClick={() => setPill(p.key)}
-              style={{
-                ...btn,
-                background: pill === p.key ? BRAND.ink : BRAND.card,
+              className="dr-btn" style={{ background: pill === p.key ? BRAND.ink : BRAND.card,
                 borderColor: pill === p.key ? BRAND.ink : BRAND.line,
-                color: pill === p.key ? "#fff" : BRAND.sub,
-              }}
+                color: pill === p.key ? "#fff" : BRAND.sub }}
             >
               {p.label}
               {p.count !== null && <span style={{ marginLeft: 6, opacity: 0.75 }}>{p.count}</span>}
@@ -384,7 +373,7 @@ export default function DraftingPage() {
           {shown.length > 0 && (
             <button
               onClick={exportCsv}
-              style={{ ...btn, marginLeft: "auto", color: BRAND.blue }}
+              className="dr-btn" style={{ marginLeft: "auto", color: BRAND.green }}
               title="Exports the rows you're looking at, not the whole register"
             >
               Export CSV
@@ -424,7 +413,7 @@ export default function DraftingPage() {
             background: BRAND.card,
             borderRadius: 8,
             padding: "8px 12px",
-            fontSize: 14,
+            fontSize: 13,
             fontFamily: "inherit",
             marginBottom: 16,
             boxSizing: "border-box",
@@ -433,7 +422,7 @@ export default function DraftingPage() {
         )}
 
         {pill !== "overview" && !loading && shown.length === 0 && (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
+          <p className="dr-sub">
             {rows.length === 0
               ? "Nothing on the register. That either means every set is back, or the sync hasn't run."
               : "Nothing matches that."}
@@ -446,7 +435,7 @@ export default function DraftingPage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${band.urgent ? BRAND.amber : BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               marginBottom: 14,
               overflow: "hidden",
             }}
@@ -471,7 +460,7 @@ export default function DraftingPage() {
                 {band.label} ({band.rows.length})
               </span>
               {band.hint && (
-                <span style={{ fontSize: 11, color: BRAND.sub }}>{band.hint}</span>
+                <span className="dr-hint">{band.hint}</span>
               )}
             </div>
 
@@ -483,26 +472,26 @@ export default function DraftingPage() {
                         what you get counting off a calendar: a row last
                         touched on 18 June reads 90, not 126. */}
                     <th
-                      style={{ ...th, textAlign: "right" }}
+                      className="dr-th" style={{ textAlign: "right" }}
                       title="Working days since the last thing that happened — weekends don't count"
                     >
                       Quiet
                     </th>
-                    <th style={th}>Job</th>
-                    <th style={th}>Project</th>
-                    <th style={th}>Owner</th>
-                    <th style={th}>Product</th>
-                    <th style={th}>Issued</th>
-                    <th style={th} title="How many times this set has gone out">
+                    <th className="dr-th">Job</th>
+                    <th className="dr-th">Project</th>
+                    <th className="dr-th">Owner</th>
+                    <th className="dr-th">Product</th>
+                    <th className="dr-th">Issued</th>
+                    <th className="dr-th" title="How many times this set has gone out">
                       Times out
                     </th>
                     <th
-                      style={th}
+                      className="dr-th"
                       title="The last time anybody was in touch — a recorded chase, or a comment on the Asana task"
                     >
                       Last touch
                     </th>
-                    <th style={{ ...th, textAlign: "right" }} />
+                    <th className="dr-th" style={{ textAlign: "right" }} />
                   </tr>
                 </thead>
                 <tbody>
@@ -530,13 +519,10 @@ export default function DraftingPage() {
                         {/* The largest thing on the row, because it's the
                             only number that decides anything. */}
                         <td
-                          style={{
-                            ...td,
-                            textAlign: "right",
+                          className="dr-td" style={{ textAlign: "right",
                             fontSize: 17,
                             fontWeight: 600,
-                            color: band.urgent ? BRAND.amber : BRAND.ink,
-                          }}
+                            color: band.urgent ? BRAND.amber : BRAND.ink }}
                           title={
                             clock.basis === "chased"
                               ? `Since it was chased, on ${shortDay(clock.day)}`
@@ -552,7 +538,7 @@ export default function DraftingPage() {
                           {r.days === null ? "—" : r.days}
                           <span style={{ fontSize: 11, fontWeight: 400, color: BRAND.sub }}>d</span>
                         </td>
-                        <td style={{ ...td, fontWeight: 600 }}>
+                        <td className="dr-td" style={{ fontWeight: 600 }}>
                           {/* A task whose name carries no number still belongs
                               here — dropping it because a parse failed would
                               hide the row somebody needs. */}
@@ -561,7 +547,7 @@ export default function DraftingPage() {
                             <span
                               style={{
                                 marginLeft: 6,
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: 600,
                                 letterSpacing: "0.03em",
                                 color: BRAND.pink,
@@ -595,7 +581,7 @@ export default function DraftingPage() {
                                       background: "transparent",
                                       padding: 0,
                                       marginRight: 6,
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: 500,
                                       fontFamily: "inherit",
                                       cursor: "pointer",
@@ -618,17 +604,17 @@ export default function DraftingPage() {
                             </div>
                           )}
                         </td>
-                        <td style={{ ...td, whiteSpace: "normal", minWidth: 220 }}>
+                        <td className="dr-td" style={{ whiteSpace: "normal", minWidth: 220 }}>
                           {r.projectName || "—"}
                         </td>
-                        <td style={td}>{r.assignee || "—"}</td>
-                        <td style={{ ...td, whiteSpace: "normal", maxWidth: 200 }}>
+                        <td className="dr-td">{r.assignee || "—"}</td>
+                        <td className="dr-td" style={{ whiteSpace: "normal", maxWidth: 200 }}>
                           {r.products || <span style={{ color: BRAND.sub }}>—</span>}
                         </td>
                         {/* Accounts are never issued and never completed, so
                             both of these columns are empty for them by
                             definition rather than for want of data. */}
-                        <td style={{ ...td, color: BRAND.sub }}>
+                        <td className="dr-td" style={{ color: BRAND.sub }}>
                           {account ? (
                             <span style={{ color: "#b3afa6" }} title="Accounts aren't issued">
                               —
@@ -637,7 +623,7 @@ export default function DraftingPage() {
                             shortDay(brisbaneDay(r.completedAt)) || "—"
                           )}
                         </td>
-                        <td style={{ ...td, color: times.repeat ? BRAND.ink : BRAND.sub }}>
+                        <td className="dr-td" style={{ color: times.repeat ? BRAND.ink : BRAND.sub }}>
                           {/* Blank until this row ages into needing the
                               revision history fetched — not an error state. */}
                           {account || r.timesOut === null || r.timesOut === undefined ? (
@@ -650,7 +636,7 @@ export default function DraftingPage() {
                             recorded: a chase, or somebody leaving a comment.
                             Read off the clock, so this column and the day
                             count can never tell different stories. */}
-                        <td style={td}>
+                        <td className="dr-td">
                           {clock.basis === "chased" || clock.basis === "contacted" ? (
                             <span
                               title={
@@ -716,7 +702,7 @@ export default function DraftingPage() {
                             </span>
                           )}
                         </td>
-                        <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
+                        <td className="dr-td" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                           <button
                             onClick={() => {
                               setNote("");
@@ -730,16 +716,13 @@ export default function DraftingPage() {
                                   ? "Write what came of it. Posts a comment on the Asana task and leaves the Follow Up reminder alone."
                                   : "Write what came of it. Sets Follow Up to today and posts a comment on the Asana task."
                             }
-                            style={{
-                              ...btn,
-                              marginRight: 8,
+                            className="dr-btn" style={{ marginRight: 8,
                               // Pink on an account, so the button that does a
                               // different thing doesn't look identical.
                               background: canChase ? (account ? BRAND.pink : BRAND.green) : BRAND.card,
                               borderColor: canChase ? (account ? BRAND.pink : BRAND.green) : BRAND.line,
                               color: canChase ? "#fff" : BRAND.sub,
-                              opacity: saving === r.taskGid ? 0.6 : 1,
-                            }}
+                              opacity: saving === r.taskGid ? 0.6 : 1 }}
                           >
                             {saving === r.taskGid
                               ? "Saving…"
@@ -752,7 +735,7 @@ export default function DraftingPage() {
                               href={r.permalink}
                               target="_blank"
                               rel="noreferrer"
-                              style={{ color: BRAND.blue, textDecoration: "none", fontSize: 12 }}
+                              style={{ color: BRAND.green, textDecoration: "none", fontSize: 12 }}
                             >
                               Asana ↗
                             </a>
@@ -765,7 +748,7 @@ export default function DraftingPage() {
                           box is wide enough to write a sentence in. */}
                       {open && (
                         <tr style={account ? { background: BRAND.pinkSoft } : undefined}>
-                          <td colSpan={9} style={{ ...td, whiteSpace: "normal", padding: "10px 12px" }}>
+                          <td colSpan={9} className="dr-td" style={{ whiteSpace: "normal", padding: "10px 12px" }}>
                             {/* Pinned to the left edge of the scroll window and
                                 held to a readable width. The cell spans all
                                 nine columns, so without this the Post button
@@ -816,13 +799,10 @@ export default function DraftingPage() {
                                 <button
                                   onClick={() => markChased(r, note)}
                                   disabled={saving === r.taskGid}
-                                  style={{
-                                    ...btn,
-                                    background: account ? BRAND.pink : BRAND.green,
+                                  className="dr-btn" style={{ background: account ? BRAND.pink : BRAND.green,
                                     borderColor: account ? BRAND.pink : BRAND.green,
                                     color: "#fff",
-                                    opacity: saving === r.taskGid ? 0.6 : 1,
-                                  }}
+                                    opacity: saving === r.taskGid ? 0.6 : 1 }}
                                 >
                                   {saving === r.taskGid
                                     ? "Posting…"
@@ -836,7 +816,7 @@ export default function DraftingPage() {
                                     setNote("");
                                   }}
                                   disabled={saving === r.taskGid}
-                                  style={btn}
+                                  className="dr-btn"
                                 >
                                   Cancel
                                 </button>
