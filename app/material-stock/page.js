@@ -17,6 +17,7 @@ import {
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { refreshLoop } from "../../lib/refresh.js";
+import "./material-stock.css";
 import {
   RACKS,
   AREAS,
@@ -55,7 +56,8 @@ const BRAND = {
   green: "#408152",
   amber: "#a86b12",
   red: "#a3312c",
-  blue: "#004CFB",
+  /* "None of them" — was #b3afa6, which is in no palette. See --faint. */
+  faint: "#9c988f",
 };
 
 const REFRESH_MS = 15 * 60 * 1000;
@@ -154,12 +156,18 @@ function StockFigures({ free, assigned, incoming, due, onFloor = 0, size = 13 })
       style={{
         fontSize: size,
         fontWeight: 600,
-        color: value > 0 ? colour : "#b3afa6",
+        color: value > 0 ? colour : BRAND.faint,
         whiteSpace: "nowrap",
       }}
     >
       {value}
-      <span style={{ fontSize: size - 3, fontWeight: 400, marginLeft: 3 }}>{label}</span>
+      {/*
+        The word after the figure. It was `size - 3`, which lands wherever
+        the arithmetic puts it — 10px at the default size, below the floor
+        the brief sets, and off the scale at every other size too. A step on
+        the scale instead, which is what the word is: a label.
+      */}
+      <span style={{ fontSize: 11, fontWeight: 400, marginLeft: 3 }}>{label}</span>
     </span>
   );
   return (
@@ -1151,16 +1159,7 @@ export default function MaterialStockPage() {
 
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="ms">
       {/* Wide enough for the table this page exists for. It was capped at
           1000px like a page of prose, which meant a horizontal scrollbar
           on a screen with 900px of empty margin either side. */}
@@ -1191,7 +1190,7 @@ export default function MaterialStockPage() {
                 load();
                 loadJobs();
                           }}
-              style={{ ...btn, padding: "6px 12px", fontSize: 13 }}
+              className="ms-btn" style={{ padding: "6px 12px", fontSize: 13 }}
             >
               {loading ? "Refreshing…" : "Refresh"}
             </button>
@@ -1239,7 +1238,7 @@ export default function MaterialStockPage() {
             <span style={{ flex: 1 }}>{counted}</span>
             <button
               onClick={() => setCounted(null)}
-              style={{ ...miniBtn, color: BRAND.green, borderColor: BRAND.green }}
+              className="ms-btn ms-btn-mini" style={{ color: BRAND.green, borderColor: BRAND.green }}
             >
               Dismiss
             </button>
@@ -1269,7 +1268,7 @@ export default function MaterialStockPage() {
               {[
                 { n: cellTotals.free, label: "Available", colour: BRAND.green, hint: "On the racks and not claimed by any job" },
                 { n: cellTotals.reserved, label: "Reserved", colour: BRAND.amber, hint: "On the racks, claimed by a job's picking list" },
-                { n: cellTotals.incoming, label: "On order", colour: BRAND.blue, hint: "Bought and not landed yet" },
+                { n: cellTotals.incoming, label: "On order", colour: BRAND.green, hint: "Bought and not landed yet" },
               ].map((t) => (
                 <div
                   key={t.label}
@@ -1277,16 +1276,16 @@ export default function MaterialStockPage() {
                   style={{
                     background: BRAND.card,
                     border: `1px solid ${BRAND.line}`,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     padding: "10px 16px",
                     minWidth: 110,
                   }}
                 >
-                  <div style={{ fontSize: 11, color: BRAND.sub }}>{t.label}</div>
-                  <div style={{ fontSize: 24, fontWeight: 600, color: t.n > 0 ? t.colour : "#b3afa6" }}>
+                  <div className="ms-hint">{t.label}</div>
+                  <div style={{ fontSize: 20, fontWeight: 600, color: t.n > 0 ? t.colour : BRAND.faint }}>
                     {t.n}
                   </div>
-                  <div style={{ fontSize: 11, color: BRAND.sub }}>Sheets</div>
+                  <div className="ms-hint">Sheets</div>
                 </div>
               ))}
             </div>
@@ -1303,7 +1302,7 @@ export default function MaterialStockPage() {
                   background: BRAND.card,
                   borderRadius: 8,
                   padding: "8px 12px",
-                  fontSize: 14,
+                  fontSize: 13,
                   fontFamily: "inherit",
                   boxSizing: "border-box",
                 }}
@@ -1399,7 +1398,7 @@ export default function MaterialStockPage() {
             )}
 
             {!loading && productGroups.length === 0 && overdrawn.length === 0 && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="ms-sub">
                 {balances.length === 0
                   ? "No material logged yet — leftovers from Duncan's board will show up here, or add some yourself."
                   : "Nothing on hand matches that filter."}
@@ -1411,7 +1410,7 @@ export default function MaterialStockPage() {
                 style={{
                   background: "#fbeceb",
                   border: `1px solid ${BRAND.red}`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   padding: "10px 14px",
                   marginBottom: 12,
                   fontSize: 13,
@@ -1446,7 +1445,7 @@ export default function MaterialStockPage() {
                       </span>
                       <button
                         onClick={() => setExpanded((x) => ({ ...x, [sig]: !x[sig] }))}
-                        style={{ ...miniBtn, marginLeft: 8 }}
+                        className="ms-btn ms-btn-mini" style={{ marginLeft: 8 }}
                       >
                         {expanded[sig] ? "Hide" : `History (${b.entries.length})`}
                       </button>
@@ -1467,7 +1466,7 @@ export default function MaterialStockPage() {
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         title="They're on a rack — enter what's actually there"
-                        style={{ ...miniBtn, marginLeft: 6, color: BRAND.green, borderColor: BRAND.green }}
+                        className="ms-btn ms-btn-mini" style={{ marginLeft: 6, color: BRAND.green, borderColor: BRAND.green }}
                       >
                         Enter what&apos;s on the rack
                       </button>
@@ -1475,7 +1474,7 @@ export default function MaterialStockPage() {
                         onClick={() => writeOff(b)}
                         disabled={saving}
                         title="They aren't there — record the correction and bring it to zero"
-                        style={{ ...miniBtn, marginLeft: 6, color: BRAND.sub }}
+                        className="ms-btn ms-btn-mini" style={{ marginLeft: 6, color: BRAND.sub }}
                       >
                         Write it off
                       </button>
@@ -1510,7 +1509,7 @@ export default function MaterialStockPage() {
             {unlisted.length > 0 && (
               <p style={{ fontSize: 12, color: BRAND.sub, margin: "0 0 10px", maxWidth: 820 }}>
                 {unlisted.length} {unlisted.length === 1 ? "name isn't" : "names aren't"} on the{" "}
-                <a href="/material-list" style={{ color: BRAND.blue }}>
+                <a href="/material-list" style={{ color: BRAND.green }}>
                   Material list
                 </a>
                 , so {unlisted.length === 1 ? "it stands" : "they stand"} alone rather than joining
@@ -1547,11 +1546,11 @@ export default function MaterialStockPage() {
                       onClick={() => setPicked(cell.key)}
                       title={`${cell.finish} — ${[...cell.substrates].join(", ") || "no substrate recorded"}`}
                       style={{
-                        background: on ? BRAND.card : "#faf9f6",
+                        background: on ? BRAND.card : "#ffffff",
                         // The picked one is said twice: a solid edge and a
                         // lift. One of the two survives a bad monitor.
                         border: `1px solid ${on ? BRAND.green : BRAND.line}`,
-                        boxShadow: on ? "0 1px 4px rgba(0,0,0,0.10)" : "none",
+                        boxShadow: on ? "0 1px 3px rgba(0,0,0,0.12)" : "none",
                         borderRadius: 8,
                         padding: "7px 9px",
                         cursor: "pointer",
@@ -1582,7 +1581,7 @@ export default function MaterialStockPage() {
                       {cell.decor && cell.decor.toLowerCase() !== cell.finish.toLowerCase() && (
                         <div
                           style={{
-                            fontSize: 10,
+                            fontSize: 11,
                             color: BRAND.sub,
                             whiteSpace: "nowrap",
                             overflow: "hidden",
@@ -1597,19 +1596,19 @@ export default function MaterialStockPage() {
                           style={{
                             fontSize: 15,
                             fontWeight: 600,
-                            color: cell.free > 0 ? BRAND.green : "#b3afa6",
+                            color: cell.free > 0 ? BRAND.green : BRAND.faint,
                           }}
                         >
                           {cell.free}
                         </span>
-                        <span style={{ fontSize: 10, color: BRAND.sub }}>free</span>
+                        <span style={{ fontSize: 11, color: BRAND.sub }}>free</span>
                         {cell.incoming > 0 && (
-                          <span style={{ fontSize: 10, color: BRAND.blue, marginLeft: "auto" }}>
+                          <span style={{ fontSize: 11, color: BRAND.green, marginLeft: "auto" }}>
                             +{cell.incoming}
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 10, color: s.colour }}>{s.label}</div>
+                      <div style={{ fontSize: 11, color: s.colour }}>{s.label}</div>
                     </button>
                   );
                 })}
@@ -1626,7 +1625,7 @@ export default function MaterialStockPage() {
                   minWidth: 300,
                   background: BRAND.card,
                   border: `1px solid ${BRAND.line}`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   // Sticks while the cells scroll past it, so the thing you
                   // picked doesn't leave the screen when you go looking for
                   // the next one.
@@ -1646,7 +1645,7 @@ export default function MaterialStockPage() {
                     }}
                   >
                     <span style={{ fontWeight: 600, fontSize: 15 }}>{pickedCell.finish}</span>
-                    <span style={{ fontSize: 11, color: BRAND.sub }}>
+                    <span className="ms-hint">
                       {[...pickedCell.substrates].join(" · ") || "no substrate recorded"}
                     </span>
                     <StockFigures
@@ -1688,7 +1687,7 @@ export default function MaterialStockPage() {
                       {stack.substrate || "no substrate recorded"}
                     </span>
                     {stack.products.length > 1 && (
-                      <span style={{ fontSize: 11, color: BRAND.sub }}>
+                      <span className="ms-hint">
                         {stack.products.length} thicknesses
                       </span>
                     )}
@@ -1730,7 +1729,7 @@ export default function MaterialStockPage() {
                       <span style={{ fontSize: 13, fontWeight: 600 }}>
                         {group.thickness !== "" ? `${group.thickness}mm` : "no thickness"}
                       </span>
-                      <span style={{ fontSize: 11, color: BRAND.sub }}>
+                      <span className="ms-hint">
                         {group.rows.length} {group.rows.length === 1 ? "size" : "sizes"}
                       </span>
                       <StockFigures
@@ -1740,13 +1739,13 @@ export default function MaterialStockPage() {
                         incoming={group.incoming}
                         due={group.incomingDue}
                       />
-                      <span aria-hidden="true" style={{ fontSize: 10, color: BRAND.sub }}>
+                      <span aria-hidden="true" style={{ fontSize: 11, color: BRAND.sub }}>
                         {open ? "▾" : "▸"}
                       </span>
                     </button>
                   )}
                   {single && (
-                    <div style={{ fontSize: 12, color: BRAND.sub }}>
+                    <div className="ms-meta">
                       {group.thickness !== "" ? `${group.thickness}mm` : "no thickness"}
                     </div>
                   )}
@@ -1797,7 +1796,7 @@ export default function MaterialStockPage() {
                             </div>
                           )}
                           {placedFor(b).length > 0 ? (
-                            <div style={{ fontSize: 12, color: BRAND.sub }}>
+                            <div className="ms-meta">
                               {placedFor(b)
                                 .map((p) =>
                                   placedFor(b).length === 1 ? p.bay : `${p.bay} (${p.quantity})`
@@ -1805,7 +1804,7 @@ export default function MaterialStockPage() {
                                 .join(" · ")}
                             </div>
                           ) : b.location ? (
-                            <div style={{ fontSize: 12, color: BRAND.sub }}>{b.location}</div>
+                            <div className="ms-meta">{b.location}</div>
                           ) : null}
 
                           <div style={{ display: "flex", gap: 8, marginTop: 4, flexWrap: "wrap", alignItems: "center" }}>
@@ -1822,7 +1821,7 @@ export default function MaterialStockPage() {
                                 <button
                                   onClick={() => setUseRow(useRow === key ? null : key)}
                                   disabled={!canKeep}
-                                  style={{ ...miniBtn, opacity: canKeep ? 1 : 0.5 }}
+                                  className="ms-btn ms-btn-mini" style={{ opacity: canKeep ? 1 : 0.5 }}
                                 >
                                   − Use
                                 </button>
@@ -1830,11 +1829,8 @@ export default function MaterialStockPage() {
                                   onClick={() => clearMaterial(b)}
                                   disabled={saving || !canKeep}
                                   title="Remove this material from the register — for something entered by mistake"
-                                  style={{
-                                    ...miniBtn,
-                                    color: BRAND.sub,
-                                    opacity: saving || !canKeep ? 0.5 : 1,
-                                  }}
+                                  className="ms-btn ms-btn-mini" style={{ color: BRAND.sub,
+                                    opacity: saving || !canKeep ? 0.5 : 1 }}
                                 >
                                   Clear
                                 </button>
@@ -1851,7 +1847,7 @@ export default function MaterialStockPage() {
                               }}
                               disabled={!canCount}
                               title="Count what's on the rack and correct the register to it"
-                              style={{ ...miniBtn, color: BRAND.blue, opacity: canCount ? 1 : 0.5 }}
+                              className="ms-btn ms-btn-mini" style={{ color: BRAND.green, opacity: canCount ? 1 : 0.5 }}
                             >
                               Count
                             </button>
@@ -1862,11 +1858,8 @@ export default function MaterialStockPage() {
                               onClick={() => setPlaceRow(placeRow === key ? null : key)}
                               disabled={!canCount}
                               title="Put this material on a bay"
-                              style={{
-                                ...miniBtn,
-                                color: placedFor(b).length ? BRAND.ink : BRAND.blue,
-                                opacity: canCount ? 1 : 0.5,
-                              }}
+                              className="ms-btn ms-btn-mini" style={{ color: placedFor(b).length ? BRAND.ink : BRAND.green,
+                                opacity: canCount ? 1 : 0.5 }}
                             >
                               {/* Where it is, in the button itself. More than
                                   one bay and it says so — naming only the
@@ -1883,7 +1876,7 @@ export default function MaterialStockPage() {
                               style={{
                                 background: "none",
                                 border: "none",
-                                color: BRAND.blue,
+                                color: BRAND.green,
                                 fontSize: 12,
                                 cursor: "pointer",
                                 padding: 0,
@@ -1907,7 +1900,7 @@ export default function MaterialStockPage() {
                                 flexWrap: "wrap",
                               }}
                             >
-                              <span style={{ fontSize: 11, color: BRAND.sub }}>Where is it?</span>
+                              <span className="ms-hint">Where is it?</span>
                               <LocationPicker
                                 value={locationCode(b.location)}
                                 saving={saving}
@@ -1921,7 +1914,7 @@ export default function MaterialStockPage() {
                                   if (ok) setPlaceRow(null);
                                 }}
                               />
-                              <button onClick={() => setPlaceRow(null)} style={miniBtn}>
+                              <button onClick={() => setPlaceRow(null)} className="ms-btn ms-btn-mini">
                                 Cancel
                               </button>
                             </div>
@@ -1954,7 +1947,7 @@ export default function MaterialStockPage() {
                                   style={{
                                     width: 90,
                                     border: `1px solid ${BRAND.line}`,
-                                    borderRadius: 6,
+                                    borderRadius: 4,
                                     padding: "4px 8px",
                                     fontSize: 13,
                                     fontFamily: "inherit",
@@ -1969,16 +1962,13 @@ export default function MaterialStockPage() {
                                     }
                                   }}
                                   disabled={saving || countDraft.trim() === "" || Number(countDraft) < 0}
-                                  style={{
-                                    ...miniBtn,
-                                    color: BRAND.green,
+                                  className="ms-btn ms-btn-mini" style={{ color: BRAND.green,
                                     borderColor: BRAND.green,
-                                    opacity: saving || countDraft.trim() === "" ? 0.6 : 1,
-                                  }}
+                                    opacity: saving || countDraft.trim() === "" ? 0.6 : 1 }}
                                 >
                                   {saving ? "Saving…" : "That's what's there"}
                                 </button>
-                                <button onClick={() => setCountRow(null)} style={miniBtn}>
+                                <button onClick={() => setCountRow(null)} className="ms-btn ms-btn-mini">
                                   Cancel
                                 </button>
                               </div>
@@ -2084,7 +2074,7 @@ export default function MaterialStockPage() {
                                         style={{
                                           flex: 1,
                                           border: `1px solid ${BRAND.line}`,
-                                          borderRadius: 6,
+                                          borderRadius: 4,
                                           padding: "3px 6px",
                                           fontSize: 11,
                                           fontFamily: "inherit",
@@ -2097,15 +2087,12 @@ export default function MaterialStockPage() {
                                           if (ok) setNoteEdit(null);
                                         }}
                                         disabled={saving}
-                                        style={{
-                                          ...miniBtn,
-                                          color: BRAND.green,
-                                          borderColor: BRAND.green,
-                                        }}
+                                        className="ms-btn ms-btn-mini" style={{ color: BRAND.green,
+                                          borderColor: BRAND.green }}
                                       >
                                         {saving ? "Saving…" : "Save"}
                                       </button>
-                                      <button onClick={() => setNoteEdit(null)} style={miniBtn}>
+                                      <button onClick={() => setNoteEdit(null)} className="ms-btn ms-btn-mini">
                                         Cancel
                                       </button>
                                     </div>
@@ -2116,12 +2103,9 @@ export default function MaterialStockPage() {
                                         setNoteDraft(e.note || "");
                                       }}
                                       title={e.note ? "Change this note" : "Add a note to this entry"}
-                                      style={{
-                                        ...miniBtn,
-                                        marginLeft: 6,
+                                      className="ms-btn ms-btn-mini" style={{ marginLeft: 6,
                                         padding: "0 6px",
-                                        color: BRAND.blue,
-                                      }}
+                                        color: BRAND.green }}
                                     >
                                       {e.note ? "Edit note" : "Add note"}
                                     </button>
@@ -2207,7 +2191,7 @@ const STATUSES = {
   },
   ordered: {
     label: "On order",
-    colour: BRAND.blue,
+    colour: BRAND.green,
     hint: "None here yet — it's bought and coming",
   },
   check: {
@@ -2259,20 +2243,20 @@ function FactoryLayout({
     const tone = BAY_COLOURS[state(code)];
     const chosen = bay === code;
     return {
-      fontSize: 10,
+      fontSize: 11,
       lineHeight: 1.25,
       fontFamily: "inherit",
       padding: "2px 2px",
       // Every cell the same height whether or not it's carrying a figure, so
       // the aisles still read as rows.
       minHeight: 28,
-      borderRadius: 3,
+      borderRadius: 4,
       cursor: "pointer",
       textAlign: "center",
       whiteSpace: "nowrap",
       background: tone.bg,
       color: tone.ink,
-      border: chosen ? `2px solid ${BRAND.blue}` : `1px solid ${tone.border}`,
+      border: chosen ? `2px solid ${BRAND.green}` : `1px solid ${tone.border}`,
       fontWeight: state(code) === "empty" ? 400 : 600,
     };
   };
@@ -2288,7 +2272,7 @@ function FactoryLayout({
   const strip = {
     background: "#efece5",
     border: `1px solid ${BRAND.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "6px 10px",
     fontSize: 11,
     letterSpacing: "0.04em",
@@ -2314,7 +2298,7 @@ function FactoryLayout({
         style={{
           background: BRAND.card,
           border: `1px solid ${BRAND.line}`,
-          borderRadius: 10,
+          borderRadius: 8,
           padding: 14,
           overflowX: "auto",
         }}
@@ -2359,7 +2343,7 @@ function FactoryLayout({
                           color: tone.ink,
                           border:
                             bay === area.code
-                              ? `2px solid ${BRAND.blue}`
+                              ? `2px solid ${BRAND.green}`
                               : `1px solid ${tone.border}`,
                         }}
                       >
@@ -2523,7 +2507,7 @@ function FactoryLayout({
                   background: tone.bg,
                   color: tone.ink,
                   border:
-                    bay === a.code ? `2px solid ${BRAND.blue}` : `1px solid ${tone.border}`,
+                    bay === a.code ? `2px solid ${BRAND.green}` : `1px solid ${tone.border}`,
                 }}
               >
                 {a.code} {a.label}
@@ -2550,7 +2534,7 @@ function FactoryLayout({
                   height: 10,
                   background: BAY_COLOURS[k.key].bg,
                   border: `1px solid ${BAY_COLOURS[k.key].border}`,
-                  borderRadius: 2,
+                  borderRadius: 4,
                   marginRight: 5,
                 }}
               />
@@ -2564,7 +2548,7 @@ function FactoryLayout({
       {/* What's on the bay you picked. The point of the whole page. */}
       <div style={{ marginTop: 16 }}>
         {!bay ? (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
+          <p className="ms-sub">
             Pick a bay to see what&apos;s on it. {byLocation.size} of {allLocations().length} are
             holding something.
           </p>
@@ -2590,7 +2574,7 @@ function FactoryLayout({
               {canPlace && (
                 <button
                   onClick={() => setAdding((v) => !v)}
-                  style={{ ...miniBtn, color: BRAND.blue }}
+                  className="ms-btn ms-btn-mini" style={{ color: BRAND.green }}
                 >
                   {adding ? "Cancel" : "+ Add material here"}
                 </button>
@@ -2658,16 +2642,13 @@ function FactoryLayout({
                               if (ok) setSpread(null);
                             }}
                             disabled={saving}
-                            style={{
-                              ...miniBtn,
-                              color: BRAND.green,
+                            className="ms-btn ms-btn-mini" style={{ color: BRAND.green,
                               borderColor: BRAND.green,
-                              opacity: saving ? 0.6 : 1,
-                            }}
+                              opacity: saving ? 0.6 : 1 }}
                           >
                             {saving ? "Moving…" : "Put them there"}
                           </button>
-                          <button onClick={() => setSpread(null)} style={miniBtn}>
+                          <button onClick={() => setSpread(null)} className="ms-btn ms-btn-mini">
                             Cancel
                           </button>
                         </div>
@@ -2691,7 +2672,7 @@ function FactoryLayout({
                                 ),
                               })
                             }
-                            style={{ ...miniBtn, color: BRAND.blue }}
+                            className="ms-btn ms-btn-mini" style={{ color: BRAND.green }}
                           >
                             Spread {bayRows.length > 1 ? r.name : "the overflow"} across bays
                           </button>
@@ -2703,7 +2684,7 @@ function FactoryLayout({
                 <div
                   style={{
                     height: 6,
-                    borderRadius: 3,
+                    borderRadius: 4,
                     background: "#efece5",
                     overflow: "hidden",
                   }}
@@ -2719,7 +2700,7 @@ function FactoryLayout({
               </div>
             )}
             {bayRows.length === 0 ? (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="ms-sub">
                 Nothing on this one. Anything below can be put here.
               </p>
             ) : (
@@ -2727,7 +2708,7 @@ function FactoryLayout({
                 style={{
                   background: BRAND.card,
                   border: `1px solid ${BRAND.line}`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   overflowX: "auto",
                   marginTop: 8,
                 }}
@@ -2735,45 +2716,42 @@ function FactoryLayout({
                 <table style={{ borderCollapse: "collapse", width: "100%" }}>
                   <thead>
                     <tr>
-                      <th style={th}>Material</th>
-                      <th style={th}>Size</th>
-                      <th style={{ ...th, textAlign: "right" }}>On hand</th>
-                      <th style={{ ...th, textAlign: "right" }}>Spoken for</th>
-                      <th style={{ ...th, textAlign: "right" }}>Free</th>
-                      {canPlace && <th style={{ ...th, textAlign: "right" }}>Move</th>}
+                      <th className="ms-th">Material</th>
+                      <th className="ms-th">Size</th>
+                      <th className="ms-th" style={{ textAlign: "right" }}>On hand</th>
+                      <th className="ms-th" style={{ textAlign: "right" }}>Spoken for</th>
+                      <th className="ms-th" style={{ textAlign: "right" }}>Free</th>
+                      {canPlace && <th className="ms-th" style={{ textAlign: "right" }}>Move</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {bayRows.map((r) => (
                       <tr key={signature(r)}>
-                        <td style={{ ...td, whiteSpace: "normal", minWidth: 160 }}>{r.name}</td>
-                        <td style={td}>
+                        <td className="ms-td" style={{ whiteSpace: "normal", minWidth: 160 }}>{r.name}</td>
+                        <td className="ms-td">
                           {dimension(r.length)} × {dimension(r.width)}
                           {r.thickness ? ` × ${dimension(r.thickness)}` : ""}
                         </td>
-                        <td style={{ ...td, textAlign: "right" }}>
+                        <td className="ms-td" style={{ textAlign: "right" }}>
                           {r.here}
                           {/* What's here against what we hold, when they're
                               not the same thing — the rest is on other bays. */}
                           {r.here !== r.total && (
-                            <div style={{ fontSize: 11, color: BRAND.sub }}>of {r.total}</div>
+                            <div className="ms-hint">of {r.total}</div>
                           )}
                         </td>
-                        <td style={{ ...td, textAlign: "right", color: BRAND.sub }}>
+                        <td className="ms-td" style={{ textAlign: "right", color: BRAND.sub }}>
                           {r.reserved || "—"}
                         </td>
                         <td
-                          style={{
-                            ...td,
-                            textAlign: "right",
+                          className="ms-td" style={{ textAlign: "right",
                             fontWeight: 600,
-                            color: r.free > 0 ? BRAND.green : BRAND.sub,
-                          }}
+                            color: r.free > 0 ? BRAND.green : BRAND.sub }}
                         >
                           {r.free}
                         </td>
                         {canPlace && (
-                          <td style={{ ...td, textAlign: "right" }}>
+                          <td className="ms-td" style={{ textAlign: "right" }}>
                             <LocationPicker
                               value={bay}
                               saving={saving}
@@ -2811,7 +2789,7 @@ function FactoryLayout({
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               overflowX: "auto",
             }}
           >
@@ -2819,17 +2797,17 @@ function FactoryLayout({
               <tbody>
                 {unplaced.map((r) => (
                   <tr key={signature(r)}>
-                    <td style={{ ...td, whiteSpace: "normal", minWidth: 160 }}>{r.name}</td>
-                    <td style={td}>
+                    <td className="ms-td" style={{ whiteSpace: "normal", minWidth: 160 }}>{r.name}</td>
+                    <td className="ms-td">
                       {dimension(r.length)} × {dimension(r.width)}
                       {r.thickness ? ` × ${dimension(r.thickness)}` : ""}
                     </td>
-                    <td style={{ ...td, textAlign: "right" }}>{r.total}</td>
-                    <td style={{ ...td, color: BRAND.sub, whiteSpace: "normal" }}>
+                    <td className="ms-td" style={{ textAlign: "right" }}>{r.total}</td>
+                    <td className="ms-td" style={{ color: BRAND.sub, whiteSpace: "normal" }}>
                       {r.location || "no location recorded"}
                     </td>
                     {canPlace && (
-                      <td style={{ ...td, textAlign: "right" }}>
+                      <td className="ms-td" style={{ textAlign: "right" }}>
                         <LocationPicker
                           value=""
                           saving={saving}
@@ -2877,7 +2855,7 @@ function LocationPicker({ value, saving, onChange, loads, capacities }) {
         fontSize: 12,
         fontFamily: "inherit",
         padding: "3px 6px",
-        borderRadius: 6,
+        borderRadius: 4,
         border: `1px solid ${BRAND.line}`,
         background: BRAND.card,
         maxWidth: 170,
@@ -2960,7 +2938,7 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
           </span>
         ))}
         {canEdit && (
-          <button onClick={() => setOpen(true)} style={{ ...miniBtn, color: BRAND.blue }}>
+          <button onClick={() => setOpen(true)} className="ms-btn ms-btn-mini" style={{ color: BRAND.green }}>
             Adjust
           </button>
         )}
@@ -2973,7 +2951,7 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
       style={{
         background: BRAND.card,
         border: `1px solid ${BRAND.line}`,
-        borderRadius: 10,
+        borderRadius: 8,
         padding: 12,
         marginBottom: 12,
       }}
@@ -2984,7 +2962,7 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
       </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
         {sections.map((s) => (
-          <label key={s.key} style={{ fontSize: 11, color: BRAND.sub }}>
+          <label key={s.key} className="ms-hint">
             <div style={{ marginBottom: 2 }}>{s.label}</div>
             <input
               type="number"
@@ -2994,7 +2972,7 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
               style={{
                 width: 90,
                 border: `1px solid ${BRAND.line}`,
-                borderRadius: 6,
+                borderRadius: 4,
                 padding: "4px 8px",
                 fontSize: 13,
                 fontFamily: "inherit",
@@ -3008,12 +2986,9 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
             if (ok) setOpen(false);
           }}
           disabled={saving}
-          style={{
-            ...miniBtn,
-            color: BRAND.green,
+          className="ms-btn ms-btn-mini" style={{ color: BRAND.green,
             borderColor: BRAND.green,
-            opacity: saving ? 0.6 : 1,
-          }}
+            opacity: saving ? 0.6 : 1 }}
         >
           {saving ? "Saving…" : "Save"}
         </button>
@@ -3022,7 +2997,7 @@ function CapacityBar({ capacities, saving, canEdit, onSave }) {
             setDraft(capacities);
             setOpen(false);
           }}
-          style={miniBtn}
+          className="ms-btn ms-btn-mini"
         >
           Cancel
         </button>
@@ -3061,7 +3036,7 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
 
   const input = {
     border: `1px solid ${brand.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "6px 8px",
     fontSize: 13,
     fontFamily: "inherit",
@@ -3074,7 +3049,7 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
       style={{
         background: brand.card,
         border: `1px solid ${brand.line}`,
-        borderRadius: 10,
+        borderRadius: 8,
         padding: 16,
         marginBottom: 16,
       }}
@@ -3083,7 +3058,7 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Finish</label>
           <PickOne
-            style={input}
+            className="ms-field"
             value={finish}
             onChange={setFinish}
             options={options.finishes}
@@ -3094,7 +3069,7 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Substrate</label>
           <PickOne
-            style={input}
+            className="ms-field"
             value={substrate}
             onChange={setSubstrate}
             options={options.substrates}
@@ -3104,19 +3079,19 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
         </div>
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Length</label>
-          <input style={input} value={length} onChange={(e) => setLength(e.target.value)} />
+          <input className="ms-field" value={length} onChange={(e) => setLength(e.target.value)} />
         </div>
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Width</label>
-          <input style={input} value={width} onChange={(e) => setWidth(e.target.value)} />
+          <input className="ms-field" value={width} onChange={(e) => setWidth(e.target.value)} />
         </div>
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Thick</label>
-          <input style={input} value={thickness} onChange={(e) => setThickness(e.target.value)} />
+          <input className="ms-field" value={thickness} onChange={(e) => setThickness(e.target.value)} />
         </div>
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Qty</label>
-          <input type="number" style={input} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+          <input type="number" className="ms-field" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
@@ -3127,22 +3102,19 @@ function AddStockForm({ brand, onSubmit, onCancel, saving, options, initial = nu
               box that eventually will. */}
           {bay ? (
             <div
-              style={{
-                ...input,
-                background: brand.bg,
+              className="ms-field" style={{ background: brand.bg,
                 fontWeight: 600,
-                lineHeight: "20px",
-              }}
+                lineHeight: "20px" }}
             >
               {bay}
             </div>
           ) : (
-            <input style={input} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Rack 3, near CNC" />
+            <input className="ms-field" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Rack 3, near CNC" />
           )}
         </div>
         <div>
           <label style={{ fontSize: 11, color: brand.sub }}>Note (optional)</label>
-          <input style={input} value={note} onChange={(e) => setNote(e.target.value)} />
+          <input className="ms-field" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       </div>
       <div style={{ display: "flex", gap: 8 }}>
@@ -3209,7 +3181,7 @@ function JobPicker({ brand, jobs, value, onChange, placeholder }) {
 
   const input = {
     border: `1px solid ${brand.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "6px 8px",
     fontSize: 13,
     fontFamily: "inherit",
@@ -3220,7 +3192,7 @@ function JobPicker({ brand, jobs, value, onChange, placeholder }) {
   return (
     <div style={{ position: "relative" }}>
       <input
-        style={input}
+        className="ms-field"
         value={text}
         placeholder={placeholder}
         onChange={(e) => {
@@ -3240,12 +3212,12 @@ function JobPicker({ brand, jobs, value, onChange, placeholder }) {
             right: 0,
             background: "#fff",
             border: `1px solid ${brand.line}`,
-            borderRadius: 6,
+            borderRadius: 4,
             marginTop: 2,
             zIndex: 10,
             maxHeight: 180,
             overflowY: "auto",
-            boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
           }}
         >
           {matches.map((j) => (
@@ -3275,7 +3247,7 @@ function UseStockForm({ brand, max, jobs, onSubmit, onCancel, saving, lineFor })
 
   const input = {
     border: `1px solid ${brand.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "6px 8px",
     fontSize: 13,
     fontFamily: "inherit",
@@ -3289,7 +3261,7 @@ function UseStockForm({ brand, max, jobs, onSubmit, onCancel, saving, lineFor })
     <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap", marginTop: 10, paddingTop: 10, borderTop: `1px solid ${brand.line}` }}>
       <div>
         <label style={{ fontSize: 11, color: brand.sub, display: "block" }}>How many (of {max})</label>
-        <input type="number" style={{ ...input, width: 80 }} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+        <input type="number" className="ms-field" style={{ width: 80 }} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
       </div>
       <div style={{ width: 220 }}>
         <label style={{ fontSize: 11, color: brand.sub, display: "block" }}>Assign to a job (optional)</label>
@@ -3297,7 +3269,7 @@ function UseStockForm({ brand, max, jobs, onSubmit, onCancel, saving, lineFor })
       </div>
       <div style={{ flex: 1, minWidth: 140 }}>
         <label style={{ fontSize: 11, color: brand.sub, display: "block" }}>Note (optional)</label>
-        <input style={{ ...input, width: "100%", boxSizing: "border-box" }} value={note} onChange={(e) => setNote(e.target.value)} />
+        <input className="ms-field" style={{ width: "100%", boxSizing: "border-box" }} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       {/* When the job's picking list already asks for this material, the
           draw goes through that line rather than beside it — so the schedule
