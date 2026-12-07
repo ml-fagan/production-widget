@@ -8,6 +8,7 @@ import { auth, firebaseConfigured } from "../../lib/firebaseClient.js";
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 import { refreshLoop, pollWhenVisible } from "../../lib/refresh.js";
+import "./allocation.css";
 import {
   workingDay,
   daysBefore,
@@ -44,7 +45,6 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
@@ -54,26 +54,6 @@ const REFRESH_MS = 60 * 1000;
 // Seven across, so the whole process is read without the eye travelling.
 const COLUMNS = 7;
 
-const btn = {
-  border: `1px solid ${BRAND.line}`,
-  background: BRAND.card,
-  color: BRAND.ink,
-  borderRadius: 8,
-  padding: "4px 10px",
-  fontSize: 12,
-  cursor: "pointer",
-  fontFamily: "inherit",
-  whiteSpace: "nowrap",
-};
-const miniBtn = { ...btn, padding: "2px 7px", fontSize: 11, borderRadius: 6 };
-const field = {
-  border: `1px solid ${BRAND.line}`,
-  borderRadius: 6,
-  padding: "2px 5px",
-  fontSize: 11,
-  fontFamily: "inherit",
-  minWidth: 0,
-};
 
 export default function AllocationPage() {
   const [day, setDay] = useState(workingDay());
@@ -183,16 +163,7 @@ export default function AllocationPage() {
   const nowTime = clock(now.toISOString());
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: 24,
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="al">
       <div style={{ maxWidth: PAGE_WIDTH, margin: "0 auto" }}>
         <header
           style={{
@@ -215,7 +186,7 @@ export default function AllocationPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="al-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
             <div style={{ marginTop: 6 }}>
@@ -223,7 +194,7 @@ export default function AllocationPage() {
                 href={`/allocation/wall?date=${day}`}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: BRAND.blue, textDecoration: "none" }}
+                style={{ color: BRAND.green, textDecoration: "none" }}
               >
                 Open the wall display ↗
               </a>
@@ -287,11 +258,11 @@ export default function AllocationPage() {
             }}
           />
           {!isToday && (
-            <button onClick={() => setDay(workingDay())} style={btn}>
+            <button onClick={() => setDay(workingDay())} className="al-btn">
               Back to today
             </button>
           )}
-          <span style={{ fontSize: 12, color: BRAND.sub }}>
+          <span className="al-meta">
             {today.headcount} on the floor · {fmtHours(today.hours)} allocated
             {today.moves ? ` · ${today.moves} ${today.moves === 1 ? "move" : "moves"}` : ""}
             {today.open ? ` · ${today.open} still running` : ""}
@@ -304,12 +275,9 @@ export default function AllocationPage() {
           <button
             onClick={() => setEditingLists((v) => !v)}
             disabled={!canAllocate}
-            style={{
-              ...btn,
-              marginLeft: "auto",
-              color: BRAND.blue,
-              opacity: canAllocate ? 1 : 0.5,
-            }}
+            className="al-btn" style={{ marginLeft: "auto",
+              color: BRAND.green,
+              opacity: canAllocate ? 1 : 0.5 }}
           >
             {editingLists ? "Done with lists" : "People, steps & machines"}
           </button>
@@ -333,7 +301,7 @@ export default function AllocationPage() {
               flex: "0 0 190px",
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               padding: "10px 12px",
               position: "sticky",
               top: 12,
@@ -346,7 +314,7 @@ export default function AllocationPage() {
               {placed.size} on a step · {Math.max(0, people.length - placed.size)} spare
             </div>
             {people.length === 0 && (
-              <p style={{ fontSize: 11, color: BRAND.sub }}>
+              <p className="al-hint">
                 Nobody on the list yet — add them under People &amp; steps.
               </p>
             )}
@@ -369,7 +337,7 @@ export default function AllocationPage() {
                   <span
                     style={{
                       marginLeft: "auto",
-                      fontSize: 10,
+                      fontSize: 11,
                       color: on ? BRAND.green : BRAND.sub,
                       textAlign: "right",
                       overflow: "hidden",
@@ -388,7 +356,7 @@ export default function AllocationPage() {
 
           <div style={{ flex: 1, minWidth: 0 }}>
             {steps.length === 0 && machines.length === 0 && !loading && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="al-sub">
                 Nothing to allocate to yet. Add steps and machines under{" "}
                 <strong>People, steps &amp; machines</strong> — both lists stay put from one day to
                 the next.
@@ -400,7 +368,7 @@ export default function AllocationPage() {
               // Machines sit under the steps and carry their own colour,
               // because "who's on the edgebander" and "who's packing" are two
               // different questions asked by two different people.
-              { key: "machines", label: "Machines", rows: machines, accent: BRAND.blue },
+              { key: "machines", label: "Machines", rows: machines, accent: BRAND.green },
             ].map((band) =>
               band.rows.length === 0 ? null : (
                 <div key={band.key} style={{ marginBottom: 16 }}>
@@ -438,7 +406,7 @@ export default function AllocationPage() {
                       background: BRAND.card,
                       border: `1px solid ${BRAND.line}`,
                       borderTop: `3px solid ${openHere.length ? band.accent : BRAND.line}`,
-                      borderRadius: 10,
+                      borderRadius: 8,
                       padding: "8px 9px",
                       minWidth: 0,
                     }}
@@ -457,7 +425,7 @@ export default function AllocationPage() {
                         {step.name}
                       </span>
                       <span
-                        style={{ marginLeft: "auto", fontSize: 10, color: BRAND.sub }}
+                        style={{ marginLeft: "auto", fontSize: 11, color: BRAND.sub }}
                         title={`Manned ${fmtHours(worked)} today`}
                       >
                         {openHere.length || "—"}
@@ -481,13 +449,10 @@ export default function AllocationPage() {
                         onClick={() => editTask({ action: "add", date: day, placeId: step.id })}
                         disabled={saving}
                         title="Put a job against this place"
-                        style={{
-                          ...miniBtn,
-                          width: "100%",
+                        className="al-btn al-btn-mini" style={{ width: "100%",
                           marginTop: 5,
-                          color: BRAND.blue,
-                          borderStyle: "dashed",
-                        }}
+                          color: BRAND.green,
+                          borderStyle: "dashed" }}
                       >
                         + job
                       </button>
@@ -576,10 +541,10 @@ export default function AllocationPage() {
                             width: "100%",
                             border: `1px dashed ${BRAND.line}`,
                             background: "none",
-                            borderRadius: 5,
+                            borderRadius: 4,
                             padding: "3px 5px",
                             fontSize: 11,
-                            color: BRAND.blue,
+                            color: BRAND.green,
                             cursor: canAllocate ? "pointer" : "default",
                             fontFamily: "inherit",
                             marginTop: 5,
@@ -638,7 +603,7 @@ function TaskBlock({ task, saving, canAllocate, onEdit }) {
         marginTop: 5,
         padding: "4px 5px",
         background: BRAND.bg,
-        borderRadius: 6,
+        borderRadius: 4,
       }}
     >
       <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
@@ -653,14 +618,14 @@ function TaskBlock({ task, saving, canAllocate, onEdit }) {
           disabled={!canAllocate || saving}
           placeholder="CRM"
           aria-label="Job number for this task"
-          style={{ ...field, flex: 1, minWidth: 0, fontWeight: 600 }}
+          className="al-field" style={{ flex: 1, minWidth: 0, fontWeight: 600 }}
         />
         {canAllocate && (
           <button
             onClick={() => onEdit({ action: "remove", id: task.id })}
             disabled={saving}
             title="Take this job off the place"
-            style={{ ...miniBtn, padding: "1px 5px", color: BRAND.sub }}
+            className="al-btn al-btn-mini" style={{ padding: "1px 5px", color: BRAND.sub }}
           >
             ✕
           </button>
@@ -684,9 +649,9 @@ function TaskBlock({ task, saving, canAllocate, onEdit }) {
                 background: on ? "#e6efe7" : BRAND.card,
                 color: on ? BRAND.green : BRAND.sub,
                 fontWeight: on ? 600 : 400,
-                borderRadius: 5,
+                borderRadius: 4,
                 padding: "1px 0",
-                fontSize: 10,
+                fontSize: 11,
                 cursor: canAllocate ? "pointer" : "default",
                 fontFamily: "inherit",
                 minWidth: 0,
@@ -732,7 +697,7 @@ function PersonOnStep({ allocation, name, day, now, saving, canAllocate, onSend,
       disabled={!canAllocate || saving}
       aria-label={`${label} for ${name}`}
       placeholder="--:--"
-      style={{ ...field, width: 44, color: ended ? BRAND.sub : BRAND.ink }}
+      className="al-field" style={{ width: 44, color: ended ? BRAND.sub : BRAND.ink }}
     />
   );
 
@@ -764,7 +729,7 @@ function PersonOnStep({ allocation, name, day, now, saving, canAllocate, onSend,
 
       {ended ? (
         <>
-          <span style={{ fontSize: 10, color: BRAND.sub }}>–</span>
+          <span style={{ fontSize: 11, color: BRAND.sub }}>–</span>
           {time(finish, setFinish, () => {
             const at = atTime(day, finish);
             if (at && at !== allocation.endAt) push({ endAt: at });
@@ -783,14 +748,14 @@ function PersonOnStep({ allocation, name, day, now, saving, canAllocate, onSend,
             }
             disabled={saving}
             title="End this one — the times stay editable afterwards"
-            style={{ ...miniBtn, color: BRAND.blue, padding: "1px 6px" }}
+            className="al-btn al-btn-mini" style={{ color: BRAND.green, padding: "1px 6px" }}
           >
             end
           </button>
         )
       )}
 
-      <span style={{ fontSize: 10, color: BRAND.sub, marginLeft: "auto" }}>
+      <span style={{ fontSize: 11, color: BRAND.sub, marginLeft: "auto" }}>
         {fmtHours(hoursOf(allocation, now))}
         {allocation.closedReason === "moved" && (
           <span style={{ color: BRAND.amber }}> moved</span>
@@ -812,7 +777,7 @@ function AddPerson({ people, placed, saving, day, nowTime, onCancel, onPick }) {
         autoFocus
         value={personId}
         onChange={(e) => setPersonId(e.target.value)}
-        style={{ ...field, flex: "1 1 100%", background: BRAND.card }}
+        className="al-field" style={{ flex: "1 1 100%", background: BRAND.card }}
       >
         <option value="">Who?</option>
         {/* Somebody already on a step is offered too — picking them moves
@@ -829,12 +794,12 @@ function AddPerson({ people, placed, saving, day, nowTime, onCancel, onPick }) {
         value={start}
         onChange={(e) => setStart(e.target.value)}
         aria-label="Start time"
-        style={{ ...field, width: 44 }}
+        className="al-field" style={{ width: 44 }}
       />
       <select
         value={kind}
         onChange={(e) => setKind(e.target.value)}
-        style={{ ...field, width: 58, background: BRAND.card }}
+        className="al-field" style={{ width: 58, background: BRAND.card }}
       >
         <option value="work">work</option>
         <option value="break">break</option>
@@ -842,16 +807,13 @@ function AddPerson({ people, placed, saving, day, nowTime, onCancel, onPick }) {
       <button
         onClick={() => onPick(personId, atTime(day, start), kind)}
         disabled={!personId || saving}
-        style={{
-          ...miniBtn,
-          color: BRAND.green,
+        className="al-btn al-btn-mini" style={{ color: BRAND.green,
           borderColor: BRAND.green,
-          opacity: !personId || saving ? 0.6 : 1,
-        }}
+          opacity: !personId || saving ? 0.6 : 1 }}
       >
         on
       </button>
-      <button onClick={onCancel} style={miniBtn}>
+      <button onClick={onCancel} className="al-btn al-btn-mini">
         ✕
       </button>
     </div>
@@ -889,7 +851,7 @@ function ListEditor({ people, steps, machines, saving, onEdit }) {
           style={{
             flex: 1,
             border: `1px solid ${BRAND.line}`,
-            borderRadius: 6,
+            borderRadius: 4,
             padding: "4px 8px",
             fontSize: 12,
             fontFamily: "inherit",
@@ -903,7 +865,7 @@ function ListEditor({ people, steps, machines, saving, onEdit }) {
             if (ok) setValue("");
           }}
           disabled={saving || !value.trim()}
-          style={{ ...miniBtn, color: BRAND.green, borderColor: BRAND.green }}
+          className="al-btn al-btn-mini" style={{ color: BRAND.green, borderColor: BRAND.green }}
         >
           Add
         </button>
@@ -933,7 +895,7 @@ function ListEditor({ people, steps, machines, saving, onEdit }) {
           <button
             onClick={() => onEdit({ kind, action: row.active ? "remove" : "restore", id: row.id })}
             disabled={saving}
-            style={{ ...miniBtn, color: row.active ? BRAND.sub : BRAND.green }}
+            className="al-btn al-btn-mini" style={{ color: row.active ? BRAND.sub : BRAND.green }}
           >
             {row.active ? "Remove" : "Put back"}
           </button>
@@ -947,7 +909,7 @@ function ListEditor({ people, steps, machines, saving, onEdit }) {
       style={{
         background: BRAND.card,
         border: `1px solid ${BRAND.line}`,
-        borderRadius: 10,
+        borderRadius: 8,
         padding: 12,
         marginBottom: 14,
         display: "flex",
@@ -1022,25 +984,10 @@ function DayRecords({ day }) {
     URL.revokeObjectURL(url);
   };
 
-  const th = {
-    textAlign: "left",
-    fontSize: 11,
-    color: BRAND.sub,
-    fontWeight: 500,
-    padding: "6px 10px",
-    borderBottom: `1px solid ${BRAND.line}`,
-    whiteSpace: "nowrap",
-  };
-  const td = {
-    fontSize: 12,
-    padding: "6px 10px",
-    borderBottom: `1px solid ${BRAND.line}`,
-    whiteSpace: "nowrap",
-  };
 
   return (
     <div style={{ marginTop: 20 }}>
-      <button onClick={() => setOpen((v) => !v)} style={{ ...btn, color: BRAND.blue }}>
+      <button onClick={() => setOpen((v) => !v)} className="al-btn" style={{ color: BRAND.green }}>
         {open ? "Hide day records" : "Day records"}
       </button>
 
@@ -1051,20 +998,20 @@ function DayRecords({ day }) {
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              style={{ ...btn, cursor: "text" }}
+              className="al-btn" style={{ cursor: "text" }}
             />
-            <span style={{ fontSize: 12, color: BRAND.sub }}>to</span>
+            <span className="al-meta">to</span>
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              style={{ ...btn, cursor: "text" }}
+              className="al-btn" style={{ cursor: "text" }}
             />
-            <button onClick={load} style={btn}>
+            <button onClick={load} className="al-btn">
               {busy ? "Reading…" : "Show"}
             </button>
             {rows && rows.length > 0 && (
-              <button onClick={csv} style={{ ...btn, color: BRAND.blue }}>
+              <button onClick={csv} className="al-btn" style={{ color: BRAND.green }}>
                 Export CSV
               </button>
             )}
@@ -1083,7 +1030,7 @@ function DayRecords({ day }) {
               style={{
                 background: BRAND.card,
                 border: `1px solid ${BRAND.line}`,
-                borderRadius: 10,
+                borderRadius: 8,
                 marginTop: 8,
                 overflowX: "auto",
               }}
@@ -1091,23 +1038,23 @@ function DayRecords({ day }) {
               <table style={{ borderCollapse: "collapse", width: "100%" }}>
                 <thead>
                   <tr>
-                    <th style={th}>Day</th>
-                    <th style={th}>On the floor</th>
-                    <th style={th}>Allocated</th>
-                    <th style={th}>Moves</th>
-                    <th style={th}>Unfinished</th>
+                    <th className="al-th">Day</th>
+                    <th className="al-th">On the floor</th>
+                    <th className="al-th">Allocated</th>
+                    <th className="al-th">Moves</th>
+                    <th className="al-th">Unfinished</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.date}>
-                      <td style={{ ...td, fontWeight: 600 }}>{r.date}</td>
-                      <td style={td}>{r.headcount}</td>
-                      <td style={td}>{fmtHours(r.hours)}</td>
-                      <td style={td}>{r.moves || "—"}</td>
+                      <td className="al-td" style={{ fontWeight: 600 }}>{r.date}</td>
+                      <td className="al-td">{r.headcount}</td>
+                      <td className="al-td">{fmtHours(r.hours)}</td>
+                      <td className="al-td">{r.moves || "—"}</td>
                       {/* A day nobody closed off says so rather than quietly
                           reading as finished. */}
-                      <td style={{ ...td, color: r.open ? BRAND.amber : BRAND.sub }}>
+                      <td className="al-td" style={{ color: r.open ? BRAND.amber : BRAND.sub }}>
                         {r.open ? `${r.open} left running` : "—"}
                       </td>
                     </tr>
