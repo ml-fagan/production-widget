@@ -1,0 +1,165 @@
+/*
+ * /material-list, on tokens. Part of the visual consistency brief.
+ *
+ * Every finish we buy and who supplies it — what the other material boards pick from.
+ *
+ * Values come from app/tokens.css. Nothing here is a new decision; the
+ * board's own palette object and its repeated style objects are gone.
+ */
+
+/* --- Element rules, first and inside :where() --------------------------
+ * At the top so every class below beats them. `font: inherit` is a
+ * shorthand carrying font-size and weighs the same as a single class; at
+ * the bottom of a file it wins on source order and every control silently
+ * takes the inherited size. That shipped twice before it was caught.
+ */
+
+.ml :where(input, select, button, textarea) {
+  font: inherit;
+}
+
+.ml :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/*
+ * Disabled as a state, not as a fault. Chrome paints its own
+ * rgba(239, 239, 239, 0.3) on anything disabled with no background.
+ */
+.ml :where(button, input, select, textarea):disabled {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: default;
+}
+
+/* --- The page ----------------------------------------------------------- */
+
+.ml {
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.ml-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* --- Table -------------------------------------------------------------- */
+
+.ml-th {
+  font-weight: 600;
+  font-size: var(--t-xs);
+  text-align: left;
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.ml-td {
+  padding: var(--pad-row);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-sm);
+  vertical-align: top;
+}
+
+/* --- Panels ------------------------------------------------------------- */
+
+.ml-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-card);
+}
+
+/* --- Controls ----------------------------------------------------------- */
+
+.ml-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The small one: an inline control inside a row, which is what --r-sm is for. */
+.ml-btn-mini {
+  padding: var(--pad-dense);
+  font-size: var(--t-xs);
+  border-radius: var(--r-sm);
+}
+
+/* The action colour, in place of the electric blue. */
+.ml-btn-act {
+  color: var(--green);
+}
+
+.ml-btn-go {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+}
+
+.ml-btn-bad {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.ml-btn-quiet {
+  color: var(--muted);
+}
+
+.ml-btn:disabled {
+  /* Fades the button rather than repainting it, so a primary action stays
+     the colour it is. */
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ml-field {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+  background: var(--card);
+  /* Unset, an input renders pure black. */
+  color: var(--ink);
+  box-sizing: border-box;
+}
+
+/* An inline tag inside a row. */
+.ml-chip {
+  border-radius: var(--r-sm);
+  padding: var(--pad-dense);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+/* --- Muted text, written over and over ---------------------------------- */
+
+.ml-hint {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.ml-meta {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.ml-sub {
+  font-size: var(--t-base);
+  color: var(--muted);
+}

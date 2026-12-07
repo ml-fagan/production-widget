@@ -8,6 +8,7 @@ import SignIn from "../SignIn.js";
 import { auth, firebaseConfigured } from "../../lib/firebaseClient.js";
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
+import "./material-list.css";
 
 // The material list — one register of what this company buys.
 //
@@ -33,7 +34,6 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
@@ -171,7 +171,7 @@ export default function MaterialListPage() {
   };
   const input = {
     border: `1px solid ${BRAND.line}`,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: "6px 8px",
     fontSize: 13,
     fontFamily: "inherit",
@@ -180,16 +180,7 @@ export default function MaterialListPage() {
   };
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="ml">
       {/* 1500 for the header and the tab strip, the same as the boards: the
           strip needs about 1223px for one row, and 1100 wrapped it. The list
           itself keeps its own narrower column below. */}
@@ -217,7 +208,7 @@ export default function MaterialListPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="ml-btn" style={{ padding: "6px 12px", fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
           </div>
@@ -282,10 +273,10 @@ export default function MaterialListPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Filter by ${noun}, supplier or note`}
-            style={{ ...input, flex: 1 }}
+            className="ml-field" style={{ flex: 1 }}
           />
           {retiredCount > 0 && (
-            <button onClick={() => setShowRetired((v) => !v)} style={btn}>
+            <button onClick={() => setShowRetired((v) => !v)} className="ml-btn">
               {showRetired ? "Hide retired" : `Show retired (${retiredCount})`}
             </button>
           )}
@@ -294,7 +285,7 @@ export default function MaterialListPage() {
               onClick={() => send({ action: "seed-decor" })}
               disabled={saving}
               title="Work out the timber behind each finish, for anything that hasn't got one. It's a guess you can correct."
-              style={{ ...btn, color: BRAND.blue }}
+              className="ml-btn" style={{ color: BRAND.green }}
             >
               {saving
                 ? "Filling in…"
@@ -304,14 +295,11 @@ export default function MaterialListPage() {
           {canEdit && (
             <button
               onClick={() => setShowAdd((v) => !v)}
-              style={{
-                ...btn,
-                background: BRAND.green,
+              className="ml-btn" style={{ background: BRAND.green,
                 borderColor: BRAND.green,
                 color: "#fff",
                 padding: "8px 16px",
-                fontSize: 13,
-              }}
+                fontSize: 13 }}
             >
               + Add material
             </button>
@@ -323,7 +311,7 @@ export default function MaterialListPage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               padding: 16,
               marginBottom: 16,
             }}
@@ -337,9 +325,9 @@ export default function MaterialListPage() {
               }}
             >
               <div>
-                <label style={{ fontSize: 11, color: BRAND.sub }}>{Noun}</label>
+                <label className="ml-hint">{Noun}</label>
                 <input
-                  style={input}
+                  className="ml-field"
                   autoFocus
                   value={draft.finish}
                   onChange={(e) => setDraft((d) => ({ ...d, finish: e.target.value }))}
@@ -349,13 +337,13 @@ export default function MaterialListPage() {
               {kind === "finish" && (
                 <div>
                   <label
-                    style={{ fontSize: 11, color: BRAND.sub }}
+                    className="ml-hint"
                     title="The timber, with the range taken off. Left blank it's worked out from the name, and you can change it after."
                   >
                     Decor
                   </label>
                   <input
-                    style={input}
+                    className="ml-field"
                     value={draft.decor}
                     onChange={(e) => setDraft((d) => ({ ...d, decor: e.target.value }))}
                     placeholder="Tasmanian Oak"
@@ -363,17 +351,17 @@ export default function MaterialListPage() {
                 </div>
               )}
               <div>
-                <label style={{ fontSize: 11, color: BRAND.sub }}>Supplier</label>
+                <label className="ml-hint">Supplier</label>
                 <input
-                  style={input}
+                  className="ml-field"
                   value={draft.supplier}
                   onChange={(e) => setDraft((d) => ({ ...d, supplier: e.target.value }))}
                 />
               </div>
               <div>
-                <label style={{ fontSize: 11, color: BRAND.sub }}>Note (optional)</label>
+                <label className="ml-hint">Note (optional)</label>
                 <input
-                  style={input}
+                  className="ml-field"
                   value={draft.note}
                   onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
                   placeholder="Lead time, minimum order, who to ring"
@@ -390,19 +378,16 @@ export default function MaterialListPage() {
                     setShowAdd(false);
                   }
                 }}
-                style={{
-                  ...btn,
-                  background: BRAND.green,
+                className="ml-btn" style={{ background: BRAND.green,
                   borderColor: BRAND.green,
                   color: "#fff",
                   padding: "6px 16px",
                   fontSize: 13,
-                  opacity: saving || !draft.finish.trim() ? 0.6 : 1,
-                }}
+                  opacity: saving || !draft.finish.trim() ? 0.6 : 1 }}
               >
                 {saving ? "Saving…" : "Add to the list"}
               </button>
-              <button onClick={() => setShowAdd(false)} style={{ ...btn, padding: "6px 16px", fontSize: 13 }}>
+              <button onClick={() => setShowAdd(false)} className="ml-btn" style={{ padding: "6px 16px", fontSize: 13 }}>
                 Cancel
               </button>
             </div>
@@ -414,7 +399,7 @@ export default function MaterialListPage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               padding: "16px 18px",
               fontSize: 13,
             }}
@@ -428,14 +413,11 @@ export default function MaterialListPage() {
               <button
                 onClick={() => send({ action: "seed" })}
                 disabled={saving}
-                style={{
-                  ...btn,
-                  background: BRAND.green,
+                className="ml-btn" style={{ background: BRAND.green,
                   borderColor: BRAND.green,
                   color: "#fff",
                   padding: "6px 16px",
-                  fontSize: 13,
-                }}
+                  fontSize: 13 }}
               >
                 {saving ? "Starting…" : `Start the list from the current ${noun}s`}
               </button>
@@ -448,27 +430,27 @@ export default function MaterialListPage() {
             style={{
               background: BRAND.card,
               border: `1px solid ${BRAND.line}`,
-              borderRadius: 10,
+              borderRadius: 8,
               overflow: "hidden",
             }}
           >
             <table style={{ borderCollapse: "collapse", width: "100%" }}>
               <thead>
                 <tr>
-                  <th style={th}>{Noun}</th>
+                  <th className="ml-th">{Noun}</th>
                   {kind === "finish" && (
                     <th
-                      style={th}
+                      className="ml-th"
                       title="The timber, with the range taken off. Smartlook Tasmanian Oak and Tasmanian Oak G2S are one timber, and the stock register groups by it."
                     >
                       Decor
                     </th>
                   )}
-                  <th style={th}>Supplier</th>
-                  <th style={th}>Note</th>
-                  <th style={th}>Added</th>
-                  <th style={th}>Last change</th>
-                  <th style={th}></th>
+                  <th className="ml-th">Supplier</th>
+                  <th className="ml-th">Note</th>
+                  <th className="ml-th">Added</th>
+                  <th className="ml-th">Last change</th>
+                  <th className="ml-th"></th>
                 </tr>
               </thead>
               <tbody>
@@ -476,10 +458,10 @@ export default function MaterialListPage() {
                   const editing = editId === m.id;
                   return (
                     <tr key={m.id} style={m.active ? undefined : { background: "#faf9f6", color: BRAND.sub }}>
-                      <td style={{ ...td, fontWeight: 500 }}>
+                      <td className="ml-td" style={{ fontWeight: 500 }}>
                         {editing ? (
                           <input
-                            style={input}
+                            className="ml-field"
                             value={edit.finish}
                             onChange={(e) => setEdit((x) => ({ ...x, finish: e.target.value }))}
                           />
@@ -487,16 +469,16 @@ export default function MaterialListPage() {
                           <>
                             {m.finish}
                             {!m.active && (
-                              <span style={{ marginLeft: 6, fontSize: 10, color: BRAND.sub }}>retired</span>
+                              <span style={{ marginLeft: 6, fontSize: 11, color: BRAND.sub }}>retired</span>
                             )}
                           </>
                         )}
                       </td>
                       {kind === "finish" && (
-                        <td style={td}>
+                        <td className="ml-td">
                           {editing ? (
                             <input
-                              style={input}
+                              className="ml-field"
                               value={edit.decor}
                               placeholder="Tasmanian Oak"
                               onChange={(e) => setEdit((x) => ({ ...x, decor: e.target.value }))}
@@ -506,10 +488,10 @@ export default function MaterialListPage() {
                           )}
                         </td>
                       )}
-                      <td style={td}>
+                      <td className="ml-td">
                         {editing ? (
                           <input
-                            style={input}
+                            className="ml-field"
                             value={edit.supplier}
                             onChange={(e) => setEdit((x) => ({ ...x, supplier: e.target.value }))}
                           />
@@ -517,10 +499,10 @@ export default function MaterialListPage() {
                           m.supplier || <span style={{ color: BRAND.sub }}>—</span>
                         )}
                       </td>
-                      <td style={{ ...td, color: BRAND.sub }}>
+                      <td className="ml-td" style={{ color: BRAND.sub }}>
                         {editing ? (
                           <input
-                            style={input}
+                            className="ml-field"
                             value={edit.note}
                             onChange={(e) => setEdit((x) => ({ ...x, note: e.target.value }))}
                           />
@@ -529,16 +511,16 @@ export default function MaterialListPage() {
                         )}
                       </td>
                       {/* Who put a word into everyone's mouth, and when. */}
-                      <td style={{ ...td, color: BRAND.sub, fontSize: 12, whiteSpace: "nowrap" }}>
+                      <td className="ml-td" style={{ color: BRAND.sub, fontSize: 12, whiteSpace: "nowrap" }}>
                         {fmtStamp(m.addedAt)}
                         {m.addedBy ? ` · ${m.addedBy.split("@")[0]}` : ""}
                       </td>
-                      <td style={{ ...td, color: BRAND.sub, fontSize: 12, whiteSpace: "nowrap" }}>
+                      <td className="ml-td" style={{ color: BRAND.sub, fontSize: 12, whiteSpace: "nowrap" }}>
                         {m.updatedAt
                           ? `${fmtStamp(m.updatedAt)}${m.updatedBy ? ` · ${m.updatedBy.split("@")[0]}` : ""}`
                           : "—"}
                       </td>
-                      <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
+                      <td className="ml-td" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {canEdit &&
                           (editing ? (
                             <>
@@ -548,17 +530,14 @@ export default function MaterialListPage() {
                                   const ok = await send({ action: "update", id: m.id, ...edit });
                                   if (ok) setEditId(null);
                                 }}
-                                style={{
-                                  ...btn,
-                                  background: BRAND.green,
+                                className="ml-btn" style={{ background: BRAND.green,
                                   borderColor: BRAND.green,
                                   color: "#fff",
-                                  marginRight: 6,
-                                }}
+                                  marginRight: 6 }}
                               >
                                 Save
                               </button>
-                              <button onClick={() => setEditId(null)} style={btn}>
+                              <button onClick={() => setEditId(null)} className="ml-btn">
                                 Cancel
                               </button>
                             </>
@@ -569,7 +548,7 @@ export default function MaterialListPage() {
                                   setEditId(m.id);
                                   setEdit({ finish: m.finish, decor: m.decor || "", supplier: m.supplier, note: m.note });
                                 }}
-                                style={{ ...btn, marginRight: 6 }}
+                                className="ml-btn" style={{ marginRight: 6 }}
                               >
                                 Edit
                               </button>
@@ -580,7 +559,7 @@ export default function MaterialListPage() {
                                   send({ action: m.active ? "retire" : "restore", id: m.id })
                                 }
                                 disabled={saving}
-                                style={{ ...btn, color: m.active ? BRAND.sub : BRAND.green }}
+                                className="ml-btn" style={{ color: m.active ? BRAND.sub : BRAND.green }}
                                 title={
                                   m.active
                                     ? "Stop offering this — it stays on old records"
