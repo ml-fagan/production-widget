@@ -8,6 +8,7 @@ import SignIn from "../SignIn.js";
 import { auth, firebaseConfigured } from "../../lib/firebaseClient.js";
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
+import "./shelf-orders.css";
 import { refreshLoop } from "../../lib/refresh.js";
 import {
   CHASE_LEADS,
@@ -48,49 +49,18 @@ const BRAND = {
   line: "#e5e1d8",
   green: "#408152",
   amber: "#a86b12",
-  blue: "#004CFB",
   red: "#a3312c",
 };
 
 const REFRESH_MS = 15 * 60 * 1000;
 
-const btn = {
-  border: `1px solid ${BRAND.line}`,
-  background: BRAND.card,
-  color: BRAND.ink,
-  borderRadius: 8,
-  padding: "5px 12px",
-  fontSize: 12,
-  cursor: "pointer",
-  fontFamily: "inherit",
-  whiteSpace: "nowrap",
-};
-const miniBtn = { ...btn, padding: "2px 8px", fontSize: 11, borderRadius: 6 };
-const input = {
-  border: `1px solid ${BRAND.line}`,
-  borderRadius: 8,
-  padding: "7px 10px",
-  fontSize: 13,
-  fontFamily: "inherit",
-  width: "100%",
-  boxSizing: "border-box",
-  background: BRAND.card,
-};
-const th = {
-  textAlign: "left",
-  fontSize: 11,
-  color: BRAND.sub,
-  fontWeight: 500,
-  padding: "7px 10px",
-  borderBottom: `1px solid ${BRAND.line}`,
-  whiteSpace: "nowrap",
-};
-const td = {
-  fontSize: 12,
-  padding: "7px 10px",
-  borderBottom: `1px solid ${BRAND.line}`,
-  verticalAlign: "top",
-};
+/*
+ * The five style objects that used to live here — btn, miniBtn, input, th
+ * and td — are classes in shelf-orders.css now. They were spread into most
+ * of this file's inline blocks, which is why they were the bulk of the
+ * conversion: one definition each, and the values come from the token file
+ * rather than from a copy of the palette at the top of this page.
+ */
 
 const SECTIONS = [
   { key: "new", label: "New order" },
@@ -243,16 +213,7 @@ export default function ShelfOrdersPage() {
   };
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: 24,
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="so">
       <div style={{ maxWidth: PAGE_WIDTH, margin: "0 auto" }}>
         <header
           style={{
@@ -275,7 +236,7 @@ export default function ShelfOrdersPage() {
           </div>
           <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button onClick={load} className="so-btn" style={{ fontSize: 13 }}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
           </div>
@@ -336,7 +297,7 @@ export default function ShelfOrdersPage() {
               style={{
                 background: BRAND.card,
                 border: `1px solid ${BRAND.line}`,
-                borderRadius: 10,
+                borderRadius: 8,
                 padding: 16,
                 marginBottom: 16,
               }}
@@ -355,32 +316,32 @@ export default function ShelfOrdersPage() {
                   { key: "qty", label: "Quantity", placeholder: "40 sheets" },
                   { key: "price", label: "Price each", placeholder: "0.00", type: "number" },
                 ].map((f) => (
-                  <label key={f.key} style={{ fontSize: 11, color: BRAND.sub }}>
+                  <label key={f.key} className="so-hint">
                     <div style={{ marginBottom: 3 }}>{f.label}</div>
                     <input
                       type={f.type || "text"}
                       value={draft[f.key]}
                       onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
                       placeholder={f.placeholder}
-                      style={input}
+                      className="so-input"
                     />
                   </label>
                 ))}
-                <label style={{ fontSize: 11, color: BRAND.sub }}>
+                <label className="so-hint">
                   <div style={{ marginBottom: 3 }}>Needed on site</div>
                   <input
                     type="date"
                     value={draft.siteDate}
                     onChange={(e) => setDraft({ ...draft, siteDate: e.target.value })}
-                    style={input}
+                    className="so-input"
                   />
                 </label>
-                <label style={{ fontSize: 11, color: BRAND.sub }}>
+                <label className="so-hint">
                   <div style={{ marginBottom: 3 }}>Start chasing</div>
                   <select
                     value={draft.chaseLeadDays}
                     onChange={(e) => setDraft({ ...draft, chaseLeadDays: Number(e.target.value) })}
-                    style={input}
+                    className="so-input"
                   >
                     {CHASE_LEADS.map((d) => (
                       <option key={d} value={d}>
@@ -395,22 +356,22 @@ export default function ShelfOrdersPage() {
                   was told. An off-the-shelf order has no picking list behind
                   it, so whatever she writes here is all they get. */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 10 }}>
-                <label style={{ fontSize: 12, color: BRAND.sub }}>
+                <label className="so-meta">
                   Where it is
                   <input
                     value={draft.location}
                     onChange={(e) => setDraft({ ...draft, location: e.target.value })}
                     placeholder="Rack B2, near the CNC…"
-                    style={input}
+                    className="so-input"
                   />
                 </label>
-                <label style={{ fontSize: 12, color: BRAND.sub }}>
+                <label className="so-meta">
                   Note for whoever packs it
                   <input
                     value={draft.note}
                     onChange={(e) => setDraft({ ...draft, note: e.target.value })}
                     placeholder="Anything they need to know"
-                    style={input}
+                    className="so-input"
                   />
                 </label>
               </div>
@@ -442,7 +403,7 @@ export default function ShelfOrdersPage() {
                   )}
                 </span>
                 {orderTotal(draft) > 0 && (
-                  <span style={{ fontSize: 13, color: BRAND.sub }}>
+                  <span className="so-sub">
                     Total {money(orderTotal(draft))}
                   </span>
                 )}
@@ -455,9 +416,7 @@ export default function ShelfOrdersPage() {
                     }
                   }}
                   disabled={saving || !canEdit || !draft.customer.trim() || !draft.product.trim()}
-                  style={{
-                    ...btn,
-                    marginLeft: "auto",
+                  className="so-btn" style={{ marginLeft: "auto",
                     background: BRAND.green,
                     borderColor: BRAND.green,
                     color: "#fff",
@@ -466,8 +425,7 @@ export default function ShelfOrdersPage() {
                     opacity:
                       saving || !canEdit || !draft.customer.trim() || !draft.product.trim()
                         ? 0.6
-                        : 1,
-                  }}
+                        : 1 }}
                 >
                   {saving ? "Saving…" : "Take the order"}
                 </button>
@@ -485,20 +443,20 @@ export default function ShelfOrdersPage() {
                     flexWrap: "wrap",
                   }}
                 >
-                  <span style={{ fontSize: 13, color: BRAND.sub }}>
+                  <span className="so-sub">
                     {showing
                       ? `Emails for ${showing.customer} — ${showing.product}`
                       : "Emails, filled in as you type above"}
                   </span>
                   {showing && (
-                    <button onClick={() => setShowing(null)} style={miniBtn}>
+                    <button onClick={() => setShowing(null)} className="so-btn so-btn-mini">
                       Back to the one I&apos;m typing
                     </button>
                   )}
                   <button
                     onClick={() => setEditingTemplates((v) => !v)}
                     disabled={!canEdit}
-                    style={{ ...miniBtn, marginLeft: "auto", color: BRAND.blue }}
+                    className="so-btn so-btn-mini so-btn-act" style={{ marginLeft: "auto" }}
                   >
                     {editingTemplates ? "Done editing" : "Edit the saved template"}
                   </button>
@@ -546,7 +504,7 @@ export default function ShelfOrdersPage() {
         {section === "chase" && (
           <>
             {orders.length === 0 && !loading && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="so-sub">
                 Nothing on the board yet — take an order on the other tab.
               </p>
             )}
@@ -559,7 +517,7 @@ export default function ShelfOrdersPage() {
                   style={{
                     background: BRAND.card,
                     border: `1px solid ${bucket.urgent ? BRAND.amber : BRAND.line}`,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     marginBottom: 14,
                     overflow: "hidden",
                   }}
@@ -584,20 +542,20 @@ export default function ShelfOrdersPage() {
                       {bucket.label} ({rows.length})
                     </span>
                     {bucket.hint && (
-                      <span style={{ fontSize: 11, color: BRAND.sub }}>{bucket.hint}</span>
+                      <span className="so-hint">{bucket.hint}</span>
                     )}
                   </div>
                   <div style={{ overflowX: "auto" }}>
                     <table style={{ borderCollapse: "collapse", width: "100%" }}>
                       <thead>
                         <tr>
-                          <th style={th}>Customer</th>
-                          <th style={th}>Product</th>
-                          <th style={{ ...th, textAlign: "right" }}>Total</th>
-                          <th style={th}>On site</th>
-                          <th style={th}>Chase from</th>
-                          <th style={th}>Last contact</th>
-                          <th style={{ ...th, textAlign: "right" }} />
+                          <th className="so-th">Customer</th>
+                          <th className="so-th">Product</th>
+                          <th className="so-th" style={{ textAlign: "right" }}>Total</th>
+                          <th className="so-th">On site</th>
+                          <th className="so-th">Chase from</th>
+                          <th className="so-th">Last contact</th>
+                          <th className="so-th" style={{ textAlign: "right" }} />
                         </tr>
                       </thead>
                       <tbody>
@@ -641,7 +599,7 @@ export default function ShelfOrdersPage() {
         {section === "chased" && (
           <>
             {chased.length === 0 && !loading && (
-              <p style={{ fontSize: 13, color: BRAND.sub }}>
+              <p className="so-sub">
                 Nothing chased yet. It lands here the moment you mark one chased up.
               </p>
             )}
@@ -650,19 +608,19 @@ export default function ShelfOrdersPage() {
                 style={{
                   background: BRAND.card,
                   border: `1px solid ${BRAND.line}`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   overflowX: "auto",
                 }}
               >
                 <table style={{ borderCollapse: "collapse", width: "100%" }}>
                   <thead>
                     <tr>
-                      <th style={th}>Customer</th>
-                      <th style={th}>Product</th>
-                      <th style={{ ...th, textAlign: "right" }}>Total</th>
-                      <th style={th}>Last chased</th>
-                      <th style={{ ...th, textAlign: "right" }}>Times</th>
-                      <th style={th}>Where it got to</th>
+                      <th className="so-th">Customer</th>
+                      <th className="so-th">Product</th>
+                      <th className="so-th" style={{ textAlign: "right" }}>Total</th>
+                      <th className="so-th">Last chased</th>
+                      <th className="so-th" style={{ textAlign: "right" }}>Times</th>
+                      <th className="so-th">Where it got to</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -670,17 +628,17 @@ export default function ShelfOrdersPage() {
                       const when = lastChasedAt(order);
                       return (
                         <tr key={order.id}>
-                          <td style={{ ...td, fontWeight: 600 }}>{order.customer}</td>
-                          <td style={{ ...td, whiteSpace: "normal", minWidth: 160 }}>
+                          <td className="so-td" style={{ fontWeight: 600 }}>{order.customer}</td>
+                          <td className="so-td" style={{ whiteSpace: "normal", minWidth: 160 }}>
                             {order.product}
                             {order.qty && (
-                              <div style={{ fontSize: 11, color: BRAND.sub }}>{order.qty}</div>
+                              <div className="so-hint">{order.qty}</div>
                             )}
                           </td>
-                          <td style={{ ...td, textAlign: "right" }}>
+                          <td className="so-td" style={{ textAlign: "right" }}>
                             {money(orderTotal(order))}
                           </td>
-                          <td style={{ ...td, color: BRAND.sub }}>
+                          <td className="so-td" style={{ color: BRAND.sub }}>
                             {when
                               ? new Date(when).toLocaleDateString("en-AU", {
                                   day: "numeric",
@@ -688,10 +646,10 @@ export default function ShelfOrdersPage() {
                                 })
                               : "—"}
                           </td>
-                          <td style={{ ...td, textAlign: "right" }}>{chaseCount(order)}</td>
+                          <td className="so-td" style={{ textAlign: "right" }}>{chaseCount(order)}</td>
                           {/* What the chasing led to, which is the only
                               reason to keep the record. */}
-                          <td style={{ ...td, color: BRAND.sub }}>
+                          <td className="so-td" style={{ color: BRAND.sub }}>
                             {order.dispatchedAt
                               ? "Sent"
                               : order.invoicedAt
@@ -759,8 +717,8 @@ function EmailPanel({
       <div
         style={{
           background: BRAND.card,
-          border: `1px solid ${BRAND.blue}`,
-          borderRadius: 10,
+          border: `1px solid ${BRAND.green}`,
+          borderRadius: 8,
           padding: 12,
         }}
       >
@@ -771,24 +729,21 @@ function EmailPanel({
         <input
           value={draftTemplate.subject}
           onChange={(e) => setDraftTemplate({ ...draftTemplate, subject: e.target.value })}
-          style={{ ...input, marginBottom: 8 }}
+          className="so-input" style={{ marginBottom: 8 }}
         />
         <textarea
           value={draftTemplate.body}
           onChange={(e) => setDraftTemplate({ ...draftTemplate, body: e.target.value })}
           rows={14}
-          style={{ ...input, resize: "vertical", lineHeight: 1.5 }}
+          className="so-input" style={{ resize: "vertical", lineHeight: 1.5 }}
         />
         <button
           onClick={() => onSaveTemplate(draftTemplate)}
           disabled={saving || !canEdit}
-          style={{
-            ...btn,
-            marginTop: 8,
+          className="so-btn" style={{ marginTop: 8,
             background: BRAND.green,
             borderColor: BRAND.green,
-            color: "#fff",
-          }}
+            color: "#fff" }}
         >
           {saving ? "Saving…" : "Save the template"}
         </button>
@@ -801,43 +756,43 @@ function EmailPanel({
       style={{
         background: BRAND.card,
         border: `1px solid ${BRAND.line}`,
-        borderRadius: 10,
+        borderRadius: 8,
         padding: 12,
       }}
     >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
         <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
-        <span style={{ fontSize: 11, color: BRAND.sub }}>edit before you copy if you like</span>
+        <span className="so-hint">edit before you copy if you like</span>
       </div>
       <input
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
         aria-label={`${label} subject`}
-        style={{ ...input, marginBottom: 8, fontWeight: 600 }}
+        className="so-input" style={{ marginBottom: 8, fontWeight: 600 }}
       />
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
         aria-label={`${label} body`}
         rows={14}
-        style={{ ...input, resize: "vertical", lineHeight: 1.5 }}
+        className="so-input" style={{ resize: "vertical", lineHeight: 1.5 }}
       />
       <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
         <button
           onClick={() => onCopy(`${subject}\n\n${body}`)}
-          style={{ ...btn, color: BRAND.blue, borderColor: BRAND.blue }}
+          className="so-btn so-btn-act" style={{ borderColor: "var(--green)" }}
         >
           {copied ? "Copied" : "Copy"}
         </button>
         {/* Only once the order exists — there's nothing to record it against
             while she's still typing it. */}
         {saved && onSent && (
-          <button onClick={onSent} disabled={saving} style={miniBtn}>
+          <button onClick={onSent} disabled={saving} className="so-btn so-btn-mini">
             Mark as sent
           </button>
         )}
         {!saved && (
-          <span style={{ fontSize: 11, color: BRAND.sub }}>
+          <span className="so-hint">
             Take the order to record when you send it
           </span>
         )}
@@ -887,7 +842,7 @@ function ChaseRow({
       title="Open the chase email for this order"
       style={{ cursor: "pointer", background: open ? "#fbfaf8" : undefined }}
     >
-      <td style={{ ...td, fontWeight: 600 }}>
+      <td className="so-td" style={{ fontWeight: 600 }}>
         <span aria-hidden="true" style={{ color: BRAND.sub, fontSize: 10, marginRight: 5 }}>
           {open ? "▾" : "▸"}
         </span>
@@ -898,12 +853,12 @@ function ChaseRow({
           </div>
         )}
       </td>
-      <td style={{ ...td, whiteSpace: "normal", minWidth: 160 }}>
+      <td className="so-td" style={{ whiteSpace: "normal", minWidth: 160 }}>
         {order.product}
-        <div style={{ fontSize: 11, color: BRAND.sub }}>{order.qty}</div>
+        <div className="so-hint">{order.qty}</div>
       </td>
-      <td style={{ ...td, textAlign: "right" }}>{money(orderTotal(order))}</td>
-      <td style={td}>
+      <td className="so-td" style={{ textAlign: "right" }}>{money(orderTotal(order))}</td>
+      <td className="so-td">
         {shortDate(order.siteDate)}
         {daysToSite !== null && (
           <div style={{ fontSize: 11, color: daysToSite < 0 ? BRAND.red : BRAND.sub }}>
@@ -915,8 +870,8 @@ function ChaseRow({
           </div>
         )}
       </td>
-      <td style={{ ...td, color: overdue ? BRAND.amber : BRAND.ink }}>{shortDate(chase)}</td>
-      <td style={{ ...td, color: BRAND.sub, whiteSpace: "normal", minWidth: 130 }}>
+      <td className="so-td" style={{ color: overdue ? BRAND.amber : BRAND.ink }}>{shortDate(chase)}</td>
+      <td className="so-td" style={{ color: BRAND.sub, whiteSpace: "normal", minWidth: 130 }}>
         {/* Once the money's in, what she wants to know is where it's got to
             out the back — not who rang whom. */}
         {fulfilment(order) && fulfilment(order) !== "sent" && (
@@ -935,10 +890,10 @@ function ChaseRow({
       </td>
       <td
         onClick={(e) => e.stopPropagation()}
-        style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}
+        className="so-td" style={{ textAlign: "right", whiteSpace: "nowrap" }}
       >
         {bucket === "fulfil" ? (
-          <span style={{ fontSize: 11, color: BRAND.sub }}>
+          <span className="so-hint">
             {order.packedAt ? "with Alice to send" : "with the warehouse"}
           </span>
         ) : bucket === "payment" ? (
@@ -947,7 +902,7 @@ function ChaseRow({
               onSend({ action: "contact", id: order.id, kind: "note", mark: "paid", note: "Paid" })
             }
             disabled={saving || !canEdit}
-            style={{ ...miniBtn, color: BRAND.green, borderColor: BRAND.green }}
+            className="so-btn so-btn-mini" style={{ color: BRAND.green, borderColor: BRAND.green }}
           >
             Paid
           </button>
@@ -963,7 +918,7 @@ function ChaseRow({
               })
             }
             disabled={saving || !canEdit}
-            style={{ ...miniBtn, color: BRAND.sub }}
+            className="so-btn so-btn-mini" style={{ color: BRAND.sub }}
           >
             Not paid
           </button>
@@ -978,7 +933,7 @@ function ChaseRow({
               })
             }
             disabled={saving || !canEdit}
-            style={{ ...miniBtn, color: BRAND.green, borderColor: BRAND.green }}
+            className="so-btn so-btn-mini" style={{ color: BRAND.green, borderColor: BRAND.green }}
           >
             Chased
           </button>
@@ -991,20 +946,17 @@ function ChaseRow({
             onClick={(e) => e.stopPropagation()}
             style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
           >
-            <span style={{ fontSize: 11, color: BRAND.sub }}>Delete it?</span>
+            <span className="so-hint">Delete it?</span>
             <button
               onClick={() => onSend({ action: "remove", id: order.id })}
               disabled={saving || !canEdit}
-              style={{
-                ...miniBtn,
-                background: BRAND.red,
+              className="so-btn so-btn-mini" style={{ background: BRAND.red,
                 borderColor: BRAND.red,
-                color: "#fff",
-              }}
+                color: "#fff" }}
             >
               {saving ? "Deleting…" : "Yes"}
             </button>
-            <button onClick={() => setConfirmDelete(false)} style={miniBtn}>
+            <button onClick={() => setConfirmDelete(false)} className="so-btn so-btn-mini">
               Keep
             </button>
           </span>
@@ -1016,7 +968,7 @@ function ChaseRow({
             }}
             disabled={saving || !canEdit}
             title="Remove this order — for one taken down wrong, or one that came to nothing"
-            style={{ ...miniBtn, color: BRAND.sub }}
+            className="so-btn so-btn-mini" style={{ color: BRAND.sub }}
           >
             Delete
           </button>
@@ -1031,7 +983,7 @@ function ChaseRow({
         looking at nowhere on it. */}
     {open && templates?.[bucket === "payment" ? "payment" : "chase"] && (
       <tr>
-        <td colSpan={7} style={{ ...td, background: "#fbfaf8", padding: "12px 14px" }}>
+        <td colSpan={7} className="so-td" style={{ background: "#fbfaf8", padding: "12px 14px" }}>
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
             {order.customer} — {order.product}
           </div>
@@ -1090,16 +1042,13 @@ function ChaseRow({
                   onAnswered();
                 }}
                 disabled={saving || !canEdit}
-                style={{
-                  ...miniBtn,
-                  background: BRAND.green,
+                className="so-btn so-btn-mini" style={{ background: BRAND.green,
                   borderColor: BRAND.green,
-                  color: "#fff",
-                }}
+                  color: "#fff" }}
               >
                 Yes, send it
               </button>{" "}
-              <button onClick={onAnswered} style={miniBtn}>
+              <button onClick={onAnswered} className="so-btn so-btn-mini">
                 No, not yet
               </button>
             </div>
@@ -1117,13 +1066,10 @@ function ChaseRow({
                   onChased();
                 }}
                 disabled={saving || !canEdit}
-                style={{
-                  ...miniBtn,
-                  marginTop: 12,
+                className="so-btn so-btn-mini" style={{ marginTop: 12,
                   background: BRAND.green,
                   borderColor: BRAND.green,
-                  color: "#fff",
-                }}
+                  color: "#fff" }}
               >
                 Chased up
               </button>
