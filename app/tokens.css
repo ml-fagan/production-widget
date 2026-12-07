@@ -1,0 +1,99 @@
+/*
+ * The values this app already uses, named once.
+ *
+ * Step 1 of the visual consistency brief (Mick, 7 December 2026). It declares
+ * custom properties and NOTHING else: no selectors, no resets, no element
+ * styles. Loading it must make no visual difference to any board, and if it
+ * does, a value below is wrong and the token is what gets fixed — not the
+ * board.
+ *
+ * Why this file exists at all: ten of the twelve routes report
+ * document.styleSheets.length === 0. Only /board (an inline <style> tag) and
+ * /costing (its own costing.css) have one. Everything else is written as
+ * inline style attributes — 3944 of them on /board, 880 on /, 55 on
+ * /requests. A value written that way cannot be changed in one place,
+ * nothing inherits it, and nothing drifts back into line on its own. Any
+ * tidy-up that does not establish a shared source of values gets undone by
+ * the next board somebody writes.
+ *
+ * None of these values is new. Each is the one already dominant across the
+ * app, which is why most boards will move very little when they are
+ * converted. The warm neutral palette is consistent across all twelve routes
+ * already; it is the spine of the app and it works. This only names it.
+ *
+ * Boards are converted one per commit, in the order the brief sets out,
+ * starting with /requests. Nothing is converted here.
+ */
+
+:root {
+  /* --- Colour ------------------------------------------------------------
+   * Each is what the measured tally found already dominant.
+   */
+
+  /* Primary text. Dominant on 10 of 12 routes. */
+  --ink: #1c1b19;
+  /* Secondary text. On all 12. */
+  --muted: #6b6862;
+  /* Tertiary text — 4 to 5 instances per route. */
+  --faint: #9c988f;
+  /* Every rule and border in the app. */
+  --line: #e5e1d8;
+
+  /* Page background. */
+  --page: #f5f3ef;
+  /* The nav bar, which is identical on every route and is not to be touched. */
+  --nav: #eceae4;
+  /* Card and row background. */
+  --card: #ffffff;
+
+  /* Positive: approved, on time, in. */
+  --green: #408152;
+  /* Overdue, error. */
+  --red: #a3312c;
+  /* Warning, at risk. */
+  --amber: #a86b12;
+
+  /* --- Type --------------------------------------------------------------
+   * Five sizes. Nothing below 11px except the BY LYPHEX footer at 9px, which
+   * stays as the single exception. No half-pixel sizes: they render soft.
+   */
+  --font: Inter, system-ui, sans-serif;
+  /* Numbers. Already on / (69 elements) and /invoicing (64); worth extending. */
+  --mono: "SF Mono", ui-monospace, monospace;
+
+  --t-xs: 11px;
+  --t-sm: 12px;
+  --t-base: 13px;
+  --t-lg: 15px;
+  --t-title: 20px;
+
+  /* --- Shape and spacing -------------------------------------------------
+   * Two radii. Eight distinct ones exist across the app today — 2, 3, 4, 5,
+   * 6, 8, 10 and 12px — and on /invoicing and /warehouse four of them appear
+   * in near-equal counts on one page, which is not a rule being followed
+   * badly but no rule at all.
+   */
+
+  /* Cards, panels, buttons, chips. */
+  --r: 8px;
+  /* Inline tags inside a dense row, and nothing else. */
+  --r-sm: 4px;
+
+  /*
+   * Two density classes, not the nine row rhythms in production today
+   * (10px 14px, 3px 6px, 5px 10px, 7px 9px, 6px 10px, 7px 10px, 8px 10px,
+   * 8px 9px — none of them on a 4px step).
+   *
+   * Dense is /board alone: it is a grid of hundreds of cells and the
+   * tightness is deliberate. Every other board is normal.
+   */
+  --pad-dense: 3px 6px;
+  --pad-row: 7px 10px;
+  --pad-card: 14px 16px;
+
+  /*
+   * The app is almost entirely flat, which suits a board on a wall. This is
+   * the one shadow; nothing gains depth during the tidy-up.
+   */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
