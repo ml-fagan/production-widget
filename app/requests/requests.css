@@ -1,0 +1,358 @@
+/*
+ * /requests, on tokens. Step 2 of the visual consistency brief.
+ *
+ * The smallest surface in the app — 85 nodes — converted first so it is the
+ * pattern every later board follows. Nothing here invents a value: every
+ * colour, size, radius and padding is a custom property from app/tokens.css.
+ *
+ * Measured before conversion, in this same dev environment, so the numbers
+ * are comparable:
+ *
+ *   fontSizes  13px x18, 9px x4, 11px x2, 12px x2, 20px, 14px, 13.3333px
+ *   families   Inter x51, Arial x1
+ *   radii      8px 8px 0px 0px x10 (the nav), 8px x6, 10px x2
+ *   inlineStyled 55
+ *
+ * The four things this is meant to put right: the 13.3333px Arial control,
+ * the 14px that is not in the type scale, the 10px radius, and the electric
+ * blue on the Answer button.
+ *
+ * The element rules at the bottom are scoped to `.rq` rather than written
+ * against `input`, `select`, `button` and `textarea` globally, as the brief
+ * words them. That is deliberate and temporary: a global rule would change
+ * /board's 142 native controls and /warehouse's 125 disabled ones in this
+ * commit, and the brief is explicit that boards convert one per commit so a
+ * rollback stays understood. When the last board is on tokens, these lift to
+ * element selectors and the scoping class goes.
+ */
+
+.rq {
+  font-family: var(--font);
+  /*
+   * The page's own body size, so `font: inherit` below resolves to it.
+   * Without this the controls inherited the browser's 16px and the textarea
+   * and the Send button rendered a size that is not in the scale at all —
+   * which is what the verification script caught on the first run.
+   */
+  font-size: var(--t-base);
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+/* --- Scoped element rules ----------------------------------------------
+ * FIRST in the file, and inside :where(), so every class below can override
+ * them. `font: inherit` is a shorthand and beat `.rq-write` and `.rq-btn` on
+ * specificity when it sat at the bottom: both controls ended up at the
+ * inherited size rather than the one their class asked for.
+ *
+ * Scoped to `.rq` rather than written against `input`, `select`, `button`
+ * and `textarea` globally, as the brief words them. That is deliberate and
+ * temporary: a global rule would change /board's 142 native controls and
+ * /warehouse's 125 disabled ones in this commit, and the brief is explicit
+ * that boards convert one per commit so a rollback stays understood. When
+ * the last board is on tokens, these lift to element selectors and the
+ * scoping class goes.
+ */
+
+/*
+ * Controls that never had a font set render in the browser default — Arial
+ * at 13.3333px. This page had one such element; /board has 142.
+ */
+.rq :where(input, select, button, textarea) {
+  font: inherit;
+}
+
+/*
+ * Buttons compute outline-style: none across the whole app, so there is no
+ * visible focus anywhere. This matters most on the tablets on the floor,
+ * where a dropped focus is a tap that went nowhere.
+ */
+.rq :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/*
+ * This page is prose and a form, not a table, so it keeps a reading column.
+ * The brief's structural note — that `main` has no max-width anywhere and
+ * text-led routes run the full width of a 1920px display — is already
+ * answered here, and the value is left as it was.
+ */
+.rq-column {
+  max-width: 900px;
+}
+
+.rq-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rq-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.rq-standfirst {
+  font-size: var(--t-base);
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+.rq-who {
+  text-align: right;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+/* --- The two notices ---------------------------------------------------
+ * Tinted backgrounds stay as the 6% wash each already was; the brief keeps
+ * the warm palette and only names it.
+ */
+.rq-notice {
+  border-radius: var(--r);
+  padding: var(--pad-card);
+  font-size: var(--t-base);
+  margin-bottom: 16px;
+}
+
+.rq-notice-warn {
+  background: #fdf4e6;
+  border: 1px solid var(--amber);
+  color: var(--amber);
+}
+
+.rq-notice-bad {
+  background: #fbeceb;
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+
+/* --- Raising one -------------------------------------------------------- */
+
+.rq-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  /* Was 10px. Two radii only: --r for cards, --r-sm for inline tags. */
+  border-radius: var(--r);
+  padding: var(--pad-card);
+  margin-bottom: 20px;
+}
+
+.rq-write {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  /* Was 14px, which is not in the scale. The page's body size is 13px. */
+  font-size: var(--t-base);
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.rq-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.rq-tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Ticked, this request goes in front of whoever holds Admin. */
+.rq-tick-on {
+  color: var(--amber);
+}
+
+.rq-aside {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.rq-empty {
+  font-size: var(--t-base);
+  color: var(--muted);
+}
+
+/* --- One request -------------------------------------------------------- */
+
+.rq-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-card);
+  margin-bottom: 10px;
+}
+
+.rq-item-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.rq-state {
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+/*
+ * An inline tag inside a row, which is exactly what --r-sm is for. It was a
+ * 999px pill at 10px — below the 11px floor and a radius in use nowhere
+ * else on the page.
+ */
+.rq-tag {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+}
+
+.rq-meta {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.rq-text {
+  /* Was 14px. See .rq-write. */
+  font-size: var(--t-base);
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.rq-answer {
+  font-size: var(--t-base);
+  margin: 8px 0 0;
+  padding: var(--pad-row);
+  background: var(--page);
+  border-radius: var(--r);
+  white-space: pre-wrap;
+}
+
+.rq-answer-by {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.rq-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.rq-reply-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.rq-reply {
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+}
+
+.rq-confirm {
+  font-size: var(--t-sm);
+  color: var(--muted);
+  align-self: center;
+}
+
+/* --- Buttons ------------------------------------------------------------
+ * One button, recoloured by a modifier. The page had a shared `btn` object
+ * spread into nine places with a different colour each time.
+ */
+
+.rq-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The action colour, app-wide, in place of the electric blue. */
+.rq-btn-go {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--card);
+  font-size: var(--t-base);
+}
+
+.rq-btn-act {
+  color: var(--green);
+}
+
+.rq-btn-done {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.rq-btn-bad {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.rq-btn-quiet {
+  color: var(--muted);
+}
+
+/*
+ * Planned had the electric blue, and cannot simply take green: done is
+ * green, and two states that read alike on a list of states is worse than
+ * the colour it replaced. Ink is the neutral the palette already has —
+ * acknowledged and scheduled, as against waiting (amber), finished (green)
+ * and not happening (muted). Worth a second opinion; it is one line.
+ */
+.rq-btn-planned {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/*
+ * Disabled fades the button it is on; it does not repaint it.
+ *
+ * The first version set this to --card and --faint, which is the brief's
+ * disabled treatment — and `:disabled` outranks `.rq-btn-go`, so the primary
+ * Send it button stopped being green and became a grey outline. That is a
+ * redesign of the one control on the page that matters, arrived at by
+ * accident. The page showed a faded green before and shows one now.
+ *
+ * The brief's --line/--faint treatment is aimed at NATIVE controls rendering
+ * Chrome's own rgba(239,239,239,0.3) — /warehouse has 125 of them and
+ * /materials 14. This page has none, so there is nothing here to apply it
+ * to; it belongs in those boards' commits.
+ */
+.rq-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+

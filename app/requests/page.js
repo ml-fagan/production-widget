@@ -8,6 +8,7 @@ import SignIn from "../SignIn.js";
 import { auth, firebaseConfigured } from "../../lib/firebaseClient.js";
 import { useCapabilities } from "../../lib/useCapabilities.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
+import "./requests.css";
 
 // Requests — what people want these boards to do that they don't.
 //
@@ -18,24 +19,40 @@ import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../../lib/layout.js";
 //
 // Deliberately not email. Another inbox is another thing to ignore; a request
 // lands on a tab with a count on it, the same way work does.
+//
+// First board on the token set — see requests.css, and the brief it follows.
+// The colours below are gone from here: they live in app/tokens.css now, and
+// a value written in one place is the whole point of the exercise.
 
+/**
+ * What each state is called, and the modifier that colours it.
+ *
+ * `planned` was the electric blue. See .rq-btn-planned for why it is ink and
+ * not green.
+ */
+const STATUS = {
+  new: { label: "New", modifier: "rq-btn-quiet", tone: "var(--amber)" },
+  planned: { label: "Planned", modifier: "rq-btn-planned", tone: "var(--ink)" },
+  done: { label: "Done", modifier: "rq-btn-done", tone: "var(--green)" },
+  declined: { label: "Not doing", modifier: "rq-btn-quiet", tone: "var(--muted)" },
+};
+
+/**
+ * SignIn is shared by every board and takes a palette object, so it is not
+ * this commit's to convert — one board per commit, and that component is on
+ * all twelve.
+ *
+ * `blue` is the key it reads for its link colour. The value here is the
+ * green, so this board shows no electric blue anywhere; the key keeps its
+ * name until SignIn itself is converted and can stop having one.
+ */
 const BRAND = {
-  bg: "#f5f3ef",
   card: "#ffffff",
   ink: "#1c1b19",
   sub: "#6b6862",
   line: "#e5e1d8",
   green: "#408152",
-  amber: "#a86b12",
-  blue: "#004CFB",
-  red: "#a3312c",
-};
-
-const STATUS = {
-  new: { label: "New", colour: "#a86b12" },
-  planned: { label: "Planned", colour: "#004CFB" },
-  done: { label: "Done", colour: "#408152" },
-  declined: { label: "Not doing", colour: "#6b6862" },
+  blue: "#408152",
 };
 
 function fmtStamp(iso) {
@@ -123,29 +140,8 @@ export default function RequestsPage() {
   const closed = requests.filter((r) => r.status === "done" || r.status === "declined");
   const shown = showDone ? closed : open;
 
-  const btn = {
-    border: `1px solid ${BRAND.line}`,
-    background: BRAND.card,
-    color: BRAND.ink,
-    borderRadius: 8,
-    padding: "4px 10px",
-    fontSize: 12,
-    cursor: "pointer",
-    fontFamily: "inherit",
-    whiteSpace: "nowrap",
-  };
-
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="rq">
       {/* 1500 for the header and the tab strip, the same as the boards. The
           strip needs about 1223px to sit on one row; under that it wraps and
           the quiet links, pushed along with margin-left:auto, land beside
@@ -153,28 +149,19 @@ export default function RequestsPage() {
           own width — this page is prose and a form, not a table. */}
       <div style={{ maxWidth: PAGE_WIDTH, margin: "0 auto" }}>
         <header
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            marginBottom: HEADER_GAP,
-            minHeight: HEADER_HEIGHT,
-            flexWrap: "wrap",
-            gap: 8,
-          }}
+          className="rq-head"
+          style={{ marginBottom: HEADER_GAP, minHeight: HEADER_HEIGHT }}
         >
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0, letterSpacing: "-0.01em" }}>
-              Request a change
-            </h1>
-            <p style={{ fontSize: 13, color: BRAND.sub, margin: "2px 0 0" }}>
+            <h1 className="rq-title">Request a change</h1>
+            <p className="rq-standfirst">
               About these screens, not the work on them — anything you want them to do that they
               don&apos;t. Michael reads them.
             </p>
           </div>
-          <div style={{ textAlign: "right", fontSize: 12, color: BRAND.sub }}>
+          <div className="rq-who">
             <SignIn user={user} brand={BRAND} />
-            <button onClick={load} style={{ ...btn, padding: "6px 12px", fontSize: 13 }}>
+            <button className="rq-btn" onClick={load}>
               {loading ? "Refreshing…" : "Refresh"}
             </button>
           </div>
@@ -182,289 +169,196 @@ export default function RequestsPage() {
 
         <Tabs tabs={caps.tabs} current="requests" counts={{ requests: open.length }} />
 
-        <div style={{ maxWidth: 900 }}>
-        {actionError && (
-          <div
-            style={{
-              background: "#fdf4e6",
-              border: `1px solid ${BRAND.amber}`,
-              color: BRAND.amber,
-              borderRadius: 8,
-              padding: "10px 14px",
-              fontSize: 13,
-              marginBottom: 16,
-            }}
-          >
-            {actionError}
-          </div>
-        )}
-        {error && (
-          <div
-            style={{
-              background: "#fbeceb",
-              border: `1px solid ${BRAND.red}`,
-              color: BRAND.red,
-              borderRadius: 8,
-              padding: "10px 14px",
-              fontSize: 13,
-              marginBottom: 16,
-            }}
-          >
-            Couldn&apos;t load requests. {error}
-          </div>
-        )}
+        <div className="rq-column">
+          {actionError && <div className="rq-notice rq-notice-warn">{actionError}</div>}
+          {error && (
+            <div className="rq-notice rq-notice-bad">Couldn&apos;t load requests. {error}</div>
+          )}
 
-        {/* The box comes first: the whole thing fails if raising one is a
-            journey. Type it, send it, carry on. */}
-        <div
-          style={{
-            background: BRAND.card,
-            border: `1px solid ${BRAND.line}`,
-            borderRadius: 10,
-            padding: 14,
-            marginBottom: 20,
-          }}
-        >
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={3}
-            placeholder="What would make this easier? A button in the wrong place, a number you can't see, something you're still writing down twice…"
-            style={{
-              width: "100%",
-              border: `1px solid ${BRAND.line}`,
-              borderRadius: 8,
-              padding: "10px 12px",
-              fontSize: 14,
-              fontFamily: "inherit",
-              boxSizing: "border-box",
-              resize: "vertical",
-            }}
+          {/* The box comes first: the whole thing fails if raising one is a
+              journey. Type it, send it, carry on. */}
+          <div className="rq-card">
+            <textarea
+              className="rq-write"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              placeholder="What would make this easier? A button in the wrong place, a number you can't see, something you're still writing down twice…"
+            />
+            <div className="rq-controls">
+              <button
+                className="rq-btn rq-btn-go"
+                onClick={async () => {
+                  const ok = await send({
+                    action: "raise",
+                    text,
+                    topic: aboutAccess ? "access" : "change",
+                  });
+                  if (ok) {
+                    setText("");
+                    setAboutAccess(false);
+                  }
+                }}
+                disabled={saving || !text.trim()}
+              >
+                {saving ? "Sending…" : "Send it"}
+              </button>
+              <label className={`rq-tick${aboutAccess ? " rq-tick-on" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={aboutAccess}
+                  onChange={(e) => setAboutAccess(e.target.checked)}
+                />
+                I can&apos;t get into something
+              </label>
+              <span className="rq-aside">
+                {aboutAccess
+                  ? "It'll show on the Access screen too, next to the box that fixes it."
+                  : "It goes on the list below with your name on it — everyone can see what's been asked for, so nobody asks twice."}
+              </span>
+            </div>
+          </div>
+
+          <SubTabs
+            items={[
+              { key: "open", label: "Open", count: open.length },
+              { key: "closed", label: "Answered", count: closed.length },
+            ]}
+            current={showDone ? "closed" : "open"}
+            onChange={(key) => setShowDone(key === "closed")}
           />
-          <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
-            <button
-              onClick={async () => {
-                const ok = await send({
-                  action: "raise",
-                  text,
-                  topic: aboutAccess ? "access" : "change",
-                });
-                if (ok) {
-                  setText("");
-                  setAboutAccess(false);
-                }
-              }}
-              disabled={saving || !text.trim()}
-              style={{
-                ...btn,
-                background: BRAND.green,
-                borderColor: BRAND.green,
-                color: "#fff",
-                padding: "7px 16px",
-                fontSize: 13,
-                opacity: saving || !text.trim() ? 0.6 : 1,
-              }}
-            >
-              {saving ? "Sending…" : "Send it"}
-            </button>
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: 12,
-                color: aboutAccess ? BRAND.amber : BRAND.sub,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={aboutAccess}
-                onChange={(e) => setAboutAccess(e.target.checked)}
-              />
-              I can&apos;t get into something
-            </label>
-            <span style={{ fontSize: 12, color: BRAND.sub }}>
-              {aboutAccess
-                ? "It'll show on the Access screen too, next to the box that fixes it."
-                : "It goes on the list below with your name on it — everyone can see what's been asked for, so nobody asks twice."}
-            </span>
-          </div>
-        </div>
 
-        <SubTabs
-          items={[
-            { key: "open", label: "Open", count: open.length },
-            { key: "closed", label: "Answered", count: closed.length },
-          ]}
-          current={showDone ? "closed" : "open"}
-          onChange={(key) => setShowDone(key === "closed")}
-        />
+          {!loading && shown.length === 0 && (
+            <p className="rq-empty">
+              {showDone
+                ? "Nothing answered yet."
+                : "Nothing outstanding — the box above is empty and so is the list."}
+            </p>
+          )}
 
-        {!loading && shown.length === 0 && (
-          <p style={{ fontSize: 13, color: BRAND.sub }}>
-            {showDone ? "Nothing answered yet." : "Nothing outstanding — the box above is empty and so is the list."}
-          </p>
-        )}
-
-        {shown.map((r) => {
-          const status = STATUS[r.status] || STATUS.new;
-          const closedStatus = r.status === "done" || r.status === "declined";
-          return (
-            <section
-              key={r.id}
-              style={{
-                background: BRAND.card,
-                border: `1px solid ${BRAND.line}`,
-                borderLeft: `3px solid ${status.colour}`,
-                borderRadius: 10,
-                padding: "12px 14px",
-                marginBottom: 10,
-              }}
-            >
-              <div style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11, fontWeight: 600, color: status.colour }}>
-                  {status.label.toUpperCase()}
-                </span>
-                {r.topic === "access" && (
-                  <span
-                    style={{
-                      fontSize: 10,
-                      fontWeight: 600,
-                      color: BRAND.amber,
-                      border: `1px solid ${BRAND.amber}`,
-                      borderRadius: 999,
-                      padding: "1px 7px",
-                    }}
-                    title="Shows on the Access screen as well"
-                  >
-                    ACCESS
+          {shown.map((r) => {
+            const status = STATUS[r.status] || STATUS.new;
+            const closedStatus = r.status === "done" || r.status === "declined";
+            /* `status` already falls back to New, so this needs no second one. */
+            const tone = status.tone;
+            return (
+              <section
+                key={r.id}
+                className="rq-item"
+                /* The one value on this page that is per-row rather than per
+                   class: the left edge is the colour of the state it is in. */
+                style={{ borderLeft: `3px solid ${tone}` }}
+              >
+                <div className="rq-item-head">
+                  <span className="rq-state" style={{ color: tone }}>
+                    {status.label.toUpperCase()}
                   </span>
+                  {r.topic === "access" && (
+                    <span className="rq-tag" title="Shows on the Access screen as well">
+                      ACCESS
+                    </span>
+                  )}
+                  <span className="rq-meta">
+                    {r.raisedBy ? r.raisedBy.split("@")[0] : "someone"} · {fmtStamp(r.raisedAt)}
+                    {r.screen ? ` · ${r.screen}` : ""}
+                  </span>
+                </div>
+                <p className="rq-text">{r.text}</p>
+
+                {r.reply && (
+                  <p className="rq-answer">
+                    <strong className="rq-answer-by">
+                      {r.answeredBy ? r.answeredBy.split("@")[0] : "answer"}
+                      {r.answeredAt ? ` · ${fmtStamp(r.answeredAt)}` : ""}
+                    </strong>
+                    <br />
+                    {r.reply}
+                  </p>
                 )}
-                <span style={{ fontSize: 12, color: BRAND.sub }}>
-                  {r.raisedBy ? r.raisedBy.split("@")[0] : "someone"} · {fmtStamp(r.raisedAt)}
-                  {r.screen ? ` · ${r.screen}` : ""}
-                </span>
-              </div>
-              <p style={{ fontSize: 14, margin: "6px 0 0", whiteSpace: "pre-wrap" }}>{r.text}</p>
 
-              {r.reply && (
-                <p
-                  style={{
-                    fontSize: 13,
-                    margin: "8px 0 0",
-                    padding: "8px 10px",
-                    background: BRAND.bg,
-                    borderRadius: 8,
-                    whiteSpace: "pre-wrap",
-                  }}
-                >
-                  <strong style={{ color: BRAND.sub, fontSize: 11 }}>
-                    {r.answeredBy ? r.answeredBy.split("@")[0] : "answer"}
-                    {r.answeredAt ? ` · ${fmtStamp(r.answeredAt)}` : ""}
-                  </strong>
-                  <br />
-                  {r.reply}
-                </p>
-              )}
-
-              {canAnswer && (
-                <div style={{ marginTop: 10, display: "flex", gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>
-                  {replyTo === r.id ? (
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        alignItems: "flex-start",
-                        flexWrap: "wrap",
-                        width: "100%",
-                      }}
-                    >
-                      <input
-                        autoFocus
-                        value={reply}
-                        onChange={(e) => setReply(e.target.value)}
-                        placeholder="Say what's happening with it"
-                        style={{
-                          flex: 1,
-                          minWidth: 220,
-                          border: `1px solid ${BRAND.line}`,
-                          borderRadius: 8,
-                          padding: "6px 10px",
-                          fontSize: 13,
-                          fontFamily: "inherit",
-                        }}
-                      />
-                      {["planned", "done", "declined"].map((s) => (
-                        <button
-                          key={s}
-                          onClick={async () => {
-                            const ok = await send({ action: "answer", id: r.id, status: s, reply });
-                            if (ok) {
-                              setReplyTo(null);
-                              setReply("");
-                            }
-                          }}
-                          disabled={saving}
-                          style={{ ...btn, color: STATUS[s].colour, borderColor: STATUS[s].colour }}
-                        >
-                          {STATUS[s].label}
-                        </button>
-                      ))}
-                      <button onClick={() => setReplyTo(null)} style={btn}>
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => {
-                          setReplyTo(r.id);
-                          setReply(r.reply || "");
-                          setConfirmDelete(null);
-                        }}
-                        style={{ ...btn, color: BRAND.blue }}
-                      >
-                        Answer
-                      </button>
-                      {/* Only once it's been dealt with. An open request is
-                          somebody still waiting on you. */}
-                      {closedStatus &&
-                        (confirmDelete === r.id ? (
-                          <>
-                            <span style={{ fontSize: 12, color: BRAND.sub, alignSelf: "center" }}>
-                              Clear it for good?
-                            </span>
-                            <button
-                              onClick={async () => {
-                                const ok = await send({ action: "delete", id: r.id });
-                                if (ok) setConfirmDelete(null);
-                              }}
-                              disabled={saving}
-                              style={{ ...btn, color: BRAND.red, borderColor: BRAND.red }}
-                            >
-                              {saving ? "Clearing…" : "Yes, delete"}
-                            </button>
-                            <button onClick={() => setConfirmDelete(null)} style={btn}>
-                              Keep it
-                            </button>
-                          </>
-                        ) : (
+                {canAnswer && (
+                  <div className="rq-actions">
+                    {replyTo === r.id ? (
+                      <div className="rq-reply-row">
+                        <input
+                          className="rq-reply"
+                          autoFocus
+                          value={reply}
+                          onChange={(e) => setReply(e.target.value)}
+                          placeholder="Say what's happening with it"
+                        />
+                        {["planned", "done", "declined"].map((s) => (
                           <button
-                            onClick={() => setConfirmDelete(r.id)}
-                            style={{ ...btn, color: BRAND.sub }}
+                            key={s}
+                            className={`rq-btn ${STATUS[s].modifier}`}
+                            onClick={async () => {
+                              const ok = await send({
+                                action: "answer",
+                                id: r.id,
+                                status: s,
+                                reply,
+                              });
+                              if (ok) {
+                                setReplyTo(null);
+                                setReply("");
+                              }
+                            }}
+                            disabled={saving}
                           >
-                            Delete
+                            {STATUS[s].label}
                           </button>
                         ))}
-                    </>
-                  )}
-                </div>
-              )}
-            </section>
-          );
-        })}
+                        <button className="rq-btn" onClick={() => setReplyTo(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          className="rq-btn rq-btn-act"
+                          onClick={() => {
+                            setReplyTo(r.id);
+                            setReply(r.reply || "");
+                            setConfirmDelete(null);
+                          }}
+                        >
+                          Answer
+                        </button>
+                        {/* Only once it's been dealt with. An open request is
+                            somebody still waiting on you. */}
+                        {closedStatus &&
+                          (confirmDelete === r.id ? (
+                            <>
+                              <span className="rq-confirm">Clear it for good?</span>
+                              <button
+                                className="rq-btn rq-btn-bad"
+                                onClick={async () => {
+                                  const ok = await send({ action: "delete", id: r.id });
+                                  if (ok) setConfirmDelete(null);
+                                }}
+                                disabled={saving}
+                              >
+                                {saving ? "Clearing…" : "Yes, delete"}
+                              </button>
+                              <button className="rq-btn" onClick={() => setConfirmDelete(null)}>
+                                Keep it
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="rq-btn rq-btn-quiet"
+                              onClick={() => setConfirmDelete(r.id)}
+                            >
+                              Delete
+                            </button>
+                          ))}
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       </div>
     </main>
