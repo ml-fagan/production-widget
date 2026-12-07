@@ -1,0 +1,365 @@
+/*
+ * The chrome every board carries: the nav strip, the sub-tabs, the sign-in
+ * block. On tokens.
+ *
+ * Out of order on purpose. The brief converts one board per commit, and this
+ * touches all twelve at once — because these three components render INSIDE
+ * `main` on every route, so the verification script counts them against
+ * whichever board is being checked. /requests came out of its own conversion
+ * with its own styling fully on tokens and still failing three lines of the
+ * checklist, and every remaining failure belonged here:
+ *
+ *   inline styles inside main, /requests after conversion
+ *     Tabs (nav strip)   30
+ *     SubTabs             3   — and the last 10px radius, and 7px 16px
+ *     SignIn              3
+ *     the page itself     1
+ *
+ * Eleven more boards would each have reported the same three. Doing this
+ * once, first, is cheaper than reading it eleven times — Mick, 7 December:
+ * "shared components commitment first".
+ *
+ * The nav bar's own values are NOT changed. The brief is explicit: same
+ * background, same 7px 13px 6px padding, same 8px 8px 0 0 tab radius, do not
+ * touch it. Those literals are kept below and marked. What changes is where
+ * they are written down, which is the whole point of the token file — the
+ * nav's colours were five hex codes repeated per element and are now the
+ * same five names everything else uses.
+ */
+
+/* ======================================================================
+ * Element rules, for the chrome only
+ *
+ * FIRST in the file, and inside :where(), so every class below beats them.
+ * `font: inherit` is a shorthand carrying font-size, and these selectors
+ * weigh the same as the single-class ones — so with the block at the bottom
+ * it won on source order and every nav tab took the inherited size. On a
+ * converted board that is the page's 13px and looks right; on the other
+ * eleven, whose `main` sets no size, it is the browser's 16px. The nav
+ * rendered a third too large on /board and I did not see it until I looked
+ * at a second board. Twice now, this exact shorthand.
+ * ====================================================================== */
+
+/*
+ * Controls with no font set render in the browser default — Arial at
+ * 13.3333px. Scoped to this chrome rather than written globally, because a
+ * global rule would reach /board's 142 native controls in a commit that is
+ * not /board's. Lifts to element selectors when the last board lands.
+ */
+.nav :where(button, a),
+.sub-tray :where(button),
+.sub-rule :where(button),
+.si :where(input, button) {
+  font: inherit;
+}
+
+/*
+ * There is no visible focus anywhere in the app, on any board. This chrome
+ * is the part every board shares, so it is the part worth fixing first — on
+ * the tablets on the floor a dropped focus is a tap that went nowhere.
+ */
+.nav :where(a, button):focus-visible,
+.sub-tray :where(button):focus-visible,
+.sub-rule :where(button):focus-visible,
+.si :where(a, button, input):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* ======================================================================
+ * Tabs — the nav strip
+ * ====================================================================== */
+
+.nav {
+  display: flex;
+  align-items: flex-end;
+  /* Wider than the gap between tabs inside a group. That difference is the
+     entire grouping mechanism. */
+  gap: 20px;
+  margin-bottom: 16px;
+  /* The line every tab sits on; the open one breaks it. */
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * PRODUCTION, MATERIAL, WAREHOUSE, MONEY.
+ *
+ * 9px, and left at 9px. The brief's type rule says nothing below 11px except
+ * the BY LYPHEX footer — but the four 9px elements the script finds on every
+ * board are these labels, not a footer. Changing them is changing the nav
+ * bar, which the brief says not to do, so they stay and the rule is the one
+ * that wants revising.
+ */
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 3px;
+  padding-left: 3px;
+}
+
+.nav-row {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+}
+
+.nav-tab {
+  font-size: var(--t-base);
+  text-decoration: none;
+  white-space: nowrap;
+  /* The nav's own padding and radius. Exempt — see the file header. */
+  padding: 7px 13px 6px;
+  border-radius: 8px 8px 0 0;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: -1px;
+  color: var(--muted);
+  font-weight: 400;
+  /* Closed tabs are tinted and sit a little lower, so they read as behind. */
+  background: var(--nav);
+}
+
+.nav-tab-on {
+  /* The open tab is the page's own colour and covers the line. */
+  padding: 9px 14px 8px;
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--page);
+  border-bottom-color: var(--page);
+  border-top: 2px solid var(--green);
+}
+
+/*
+ * A count on a tab. Was a 10px radius — one of the eight in the app and not
+ * one of the two the brief keeps. An inline tag inside a row is exactly what
+ * --r-sm is for.
+ */
+.nav-count {
+  margin-left: 6px;
+  font-size: var(--t-xs);
+  background: var(--nav);
+  color: var(--muted);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+}
+
+/* The quiet links at the far end: none of them is a place work happens. */
+.nav-quiet {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 8px 0;
+}
+
+.nav-link {
+  font-size: var(--t-base);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.nav-link-on {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav-out {
+  margin-left: 5px;
+  font-size: var(--t-xs);
+  opacity: 0.7;
+}
+
+/* ======================================================================
+ * SubTabs
+ * ====================================================================== */
+
+.sub-tray {
+  display: inline-flex;
+  background: var(--nav);
+  /* Was 10px, and was the last one left on a converted board. */
+  border-radius: var(--r);
+  padding: 3px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sub-pill {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: var(--t-base);
+  /* Was 7px 16px, which is on no step and in no density class. */
+  padding: var(--pad-row);
+  border-radius: var(--r);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sub-pill-on {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  /* The lit segment sits proud of the tray; the rest are the tray. */
+  box-shadow: var(--shadow-card);
+}
+
+.sub-rule {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.sub-underline {
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--faint);
+  font-weight: 400;
+  font-size: var(--t-sm);
+  padding: 0 0 7px;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.sub-underline-on {
+  border-bottom-color: var(--muted);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/*
+ * A count that is a summons rather than context. Red keeps meaning one thing
+ * across the app, so this is the only chip that gets it.
+ */
+.sub-count-warn {
+  margin-left: 6px;
+  font-size: var(--t-xs);
+  background: #f6dcd9;
+  color: var(--red);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+}
+
+.sub-count {
+  margin-left: 6px;
+  font-size: var(--t-sm);
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.sub-count-on {
+  color: var(--muted);
+}
+
+/* ======================================================================
+ * SignIn
+ * ====================================================================== */
+
+.si {
+  margin-bottom: 6px;
+}
+
+.si-note {
+  margin-bottom: 6px;
+  color: var(--amber);
+}
+
+.si-who {
+  border: none;
+  background: none;
+  /* Was the electric blue on all twelve boards. */
+  color: var(--green);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  padding: 0;
+}
+
+.si-open {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+  cursor: pointer;
+}
+
+.si-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-card);
+  width: 240px;
+  text-align: left;
+}
+
+.si-lede {
+  margin: 0 0 8px;
+  font-size: var(--t-sm);
+}
+
+.si-field {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+  /* Unset, an input renders pure black — outside the palette, and the one
+     colour the checklist names besides the blue. */
+  color: var(--ink);
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
+.si-go {
+  width: 100%;
+  border: none;
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  font-size: var(--t-base);
+  background: var(--green);
+  color: var(--card);
+  cursor: pointer;
+  margin-top: 8px;
+  box-sizing: border-box;
+}
+
+.si-go:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.si-alt {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--pad-row);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+.si-bad {
+  color: var(--red);
+  font-size: var(--t-sm);
+  margin-top: 6px;
+}
+

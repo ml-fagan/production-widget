@@ -1,5 +1,7 @@
 "use client";
 
+import "./shared.css";
+
 // The second and third levels of navigation, in one place.
 //
 // The first level is Tabs.js: folder tabs in four groups, which is "where in
@@ -26,12 +28,6 @@
 // capsule, and never a rule at level 2 on one page and a capsule at level 2 on
 // the next.
 
-const LINE = "#e5e1d8";
-const INK = "#1c1b19";
-const SUB = "#6b6862";
-const FADE = "#9c988f";
-const TRAY = "#efece5";
-
 /**
  * A count beside a label.
  *
@@ -42,27 +38,8 @@ const TRAY = "#efece5";
  */
 function Count({ value, tone, active }) {
   if (!value) return null;
-  if (tone === "warn") {
-    return (
-      <span
-        style={{
-          marginLeft: 6,
-          fontSize: 11,
-          background: "#f6dcd9",
-          color: "#a3312c",
-          borderRadius: 10,
-          padding: "1px 7px",
-        }}
-      >
-        {value}
-      </span>
-    );
-  }
-  return (
-    <span style={{ marginLeft: 6, fontSize: 12, color: active ? SUB : FADE, fontWeight: 400 }}>
-      {value}
-    </span>
-  );
+  if (tone === "warn") return <span className="sub-count-warn">{value}</span>;
+  return <span className={`sub-count${active ? " sub-count-on" : ""}`}>{value}</span>;
 }
 
 export default function SubTabs({ items, current, onChange, level = 2 }) {
@@ -71,15 +48,7 @@ export default function SubTabs({ items, current, onChange, level = 2 }) {
 
   if (level === 3) {
     return (
-      <div
-        style={{
-          display: "flex",
-          gap: 18,
-          marginBottom: 14,
-          borderBottom: `1px solid ${LINE}`,
-          flexWrap: "wrap",
-        }}
-      >
+      <div className="sub-rule">
         {shown.map((item) => {
           const active = item.key === current;
           return (
@@ -87,18 +56,7 @@ export default function SubTabs({ items, current, onChange, level = 2 }) {
               key={item.key}
               onClick={() => onChange(item.key)}
               title={item.title}
-              style={{
-                border: "none",
-                borderBottom: `2px solid ${active ? SUB : "transparent"}`,
-                background: "none",
-                color: active ? INK : FADE,
-                fontWeight: active ? 600 : 400,
-                fontSize: 12,
-                padding: "0 0 7px",
-                marginBottom: -1,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
+              className={`sub-underline${active ? " sub-underline-on" : ""}`}
             >
               {item.label}
               <Count value={item.count} tone={item.tone} active={active} />
@@ -110,16 +68,7 @@ export default function SubTabs({ items, current, onChange, level = 2 }) {
   }
 
   return (
-    <div
-      style={{
-        display: "inline-flex",
-        background: TRAY,
-        borderRadius: 10,
-        padding: 3,
-        marginBottom: 16,
-        flexWrap: "wrap",
-      }}
-    >
+    <div className="sub-tray">
       {shown.map((item) => {
         const active = item.key === current;
         return (
@@ -127,20 +76,7 @@ export default function SubTabs({ items, current, onChange, level = 2 }) {
             key={item.key}
             onClick={() => onChange(item.key)}
             title={item.title}
-            style={{
-              border: "none",
-              background: active ? "#fff" : "transparent",
-              color: active ? INK : SUB,
-              fontWeight: active ? 600 : 500,
-              fontSize: 13,
-              padding: "7px 16px",
-              borderRadius: 8,
-              cursor: "pointer",
-              fontFamily: "inherit",
-              whiteSpace: "nowrap",
-              // The lit segment sits proud of the tray; the rest are the tray.
-              boxShadow: active ? "0 1px 3px rgba(0,0,0,0.12)" : "none",
-            }}
+            className={`sub-pill${active ? " sub-pill-on" : ""}`}
           >
             {item.label}
             <Count value={item.count} tone={item.tone} active={active} />

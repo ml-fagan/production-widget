@@ -1,5 +1,7 @@
 "use client";
 
+import "./shared.css";
+
 // Shared tab strip, in four groups.
 //
 // The boards clustered by themselves as they were built — two about the day's
@@ -217,40 +219,10 @@ function Tab({ tab, active, count }) {
       target={tab.external ? "_blank" : undefined}
       rel={tab.external ? "noreferrer" : undefined}
       title={tab.title}
-      style={{
-        fontSize: 13,
-        textDecoration: "none",
-        whiteSpace: "nowrap",
-        padding: active ? "9px 14px 8px" : "7px 13px 6px",
-        borderLeft: "1px solid #e5e1d8",
-        borderRight: "1px solid #e5e1d8",
-        borderRadius: "8px 8px 0 0",
-        marginBottom: -1,
-        color: active ? "#1c1b19" : "#6b6862",
-        fontWeight: active ? 600 : 400,
-        // The open tab is the page's own colour and covers the line; the closed
-        // ones are tinted, sit a little lower and keep their bottom edge, so
-        // they read as behind it.
-        background: active ? "#f5f3ef" : "#eceae4",
-        borderBottom: active ? "1px solid #f5f3ef" : "1px solid #e5e1d8",
-        borderTop: active ? "2px solid #408152" : "1px solid #e5e1d8",
-      }}
+      className={`nav-tab${active ? " nav-tab-on" : ""}`}
     >
       {tab.label}
-      {count > 0 && (
-        <span
-          style={{
-            marginLeft: 6,
-            fontSize: 11,
-            background: "#efece5",
-            color: "#6b6862",
-            borderRadius: 10,
-            padding: "1px 7px",
-          }}
-        >
-          {count}
-        </span>
-      )}
+      {count > 0 && <span className="nav-count">{count}</span>}
     </a>
   );
 }
@@ -270,36 +242,11 @@ export default function Tabs({ current, counts = {}, tabs = null }) {
   })).filter((g) => g.tabs.length > 0);
 
   return (
-    <nav
-      style={{
-        display: "flex",
-        alignItems: "flex-end",
-        // The gap between groups is what does the grouping — wider than the
-        // gap between tabs inside one, and that's the whole mechanism.
-        gap: 20,
-        marginBottom: 16,
-        // The line every tab sits on. The one you're looking at breaks it,
-        // which is the trick: its own bottom edge is painted in the page colour
-        // over this, so it reads as the open folder rather than one behind it.
-        borderBottom: "1px solid #e5e1d8",
-        flexWrap: "wrap",
-      }}
-    >
+    <nav className="nav">
       {groups.map((group) => (
-        <div key={group.key} style={{ display: "flex", flexDirection: "column" }}>
-          <span
-            style={{
-              fontSize: 9,
-              letterSpacing: "0.07em",
-              textTransform: "uppercase",
-              color: "#9c988f",
-              marginBottom: 3,
-              paddingLeft: 3,
-            }}
-          >
-            {group.label}
-          </span>
-          <div style={{ display: "flex", gap: 3, alignItems: "flex-end" }}>
+        <div key={group.key} className="nav-group">
+          <span className="nav-label">{group.label}</span>
+          <div className="nav-row">
             {group.tabs.map((tab) => (
               <Tab
                 key={tab.key}
@@ -314,15 +261,7 @@ export default function Tabs({ current, counts = {}, tabs = null }) {
 
       {/* Pushed to the far end and wrapping under on a narrow screen. Plain
           links, because none of them is a place the day's work happens. */}
-      <div
-        style={{
-          marginLeft: "auto",
-          display: "flex",
-          gap: 14,
-          alignItems: "baseline",
-          padding: "8px 0",
-        }}
-      >
+      <div className="nav-quiet">
         {quiet.map((tab) => {
           const active = tab.key === current;
           return (
@@ -332,17 +271,11 @@ export default function Tabs({ current, counts = {}, tabs = null }) {
               target={tab.external ? "_blank" : undefined}
               rel={tab.external ? "noreferrer" : undefined}
               title={tab.title}
-              style={{
-                fontSize: 13,
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-                color: active ? "#1c1b19" : "#6b6862",
-                fontWeight: active ? 600 : 400,
-              }}
+              className={`nav-link${active ? " nav-link-on" : ""}`}
             >
               {tab.label}
               {tab.external && (
-                <span aria-hidden="true" style={{ marginLeft: 5, fontSize: 11, opacity: 0.7 }}>
+                <span aria-hidden="true" className="nav-out">
                   ↗
                 </span>
               )}
