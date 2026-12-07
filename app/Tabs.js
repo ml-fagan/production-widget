@@ -56,7 +56,16 @@ const TABS = [
     // The key and the route stay `drafting`: they are what the access model
     // and the Firestore collection are named, and bookmarks point at them.
     key: "drafting",
-    label: "Tasks",
+    /*
+     * "Drafting", not "Tasks".
+     *
+     * The brief's naming section: the nav label and the page heading must
+     * read the same, because staff navigate by the label and then look for
+     * it as a heading — and when the two disagree nobody is certain they
+     * are on the right board. The route is already /drafting and the page
+     * already says Drafting; this was the odd one out.
+     */
+    label: "Drafting",
     href: "/drafting",
     group: "production",
     title: "Drawings out with clients and accounts going quiet — how long since anybody touched each",

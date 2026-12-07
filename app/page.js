@@ -10,6 +10,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, firebaseConfigured } from "../lib/firebaseClient.js";
 import { PAGE_WIDTH, HEADER_HEIGHT, HEADER_GAP } from "../lib/layout.js";
 import { refreshLoop } from "../lib/refresh.js";
+import "./overview.css";
 
 const BRAND = {
   bg: "#f5f3ef",
@@ -18,7 +19,6 @@ const BRAND = {
   sub: "#6b6862",
   line: "#e5e1d8",
   green: "#408152",
-  blue: "#004CFB",
   amber: "#a86b12",
   red: "#a3312c",
 };
@@ -367,16 +367,7 @@ export default function Page() {
   }
 
   return (
-    <main
-      style={{
-        fontFamily: "Inter, system-ui, sans-serif",
-        background: BRAND.bg,
-        color: BRAND.ink,
-        minHeight: "100vh",
-        padding: "24px",
-        boxSizing: "border-box",
-      }}
-    >
+    <main className="ov">
       {/* 1500, the width the boards use, and for the navigation rather than
           for this page's own content. At 900 the tab strip could not fit on
           one row, so it wrapped — and because the quiet links are pushed along
@@ -502,7 +493,7 @@ export default function Page() {
               background: BRAND.card,
               borderRadius: 8,
               padding: "9px 12px",
-              fontSize: 14,
+              fontSize: 13,
               fontFamily: "inherit",
               color: BRAND.ink,
               outline: "none",
@@ -529,12 +520,12 @@ export default function Page() {
         <div
           style={{
             border: `1px solid ${BRAND.line}`,
-            borderRadius: 12,
+            borderRadius: 8,
             overflow: "hidden",
             background: BRAND.card,
           }}
         >
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+          <table className="ov-table">
             <thead>
               <tr style={{ background: BRAND.bg, textAlign: "left" }}>
                 <Th w={90}>CRM</Th>
@@ -687,7 +678,7 @@ export default function Page() {
           style={{
             marginTop: 20,
             border: `1px solid ${BRAND.line}`,
-            borderRadius: 12,
+            borderRadius: 8,
             background: BRAND.card,
             padding: 16,
           }}
@@ -711,7 +702,7 @@ export default function Page() {
                 background: BRAND.bg,
                 borderRadius: 8,
                 padding: "9px 12px",
-                fontSize: 14,
+                fontSize: 13,
                 fontFamily: "inherit",
                 color: BRAND.ink,
                 outline: "none",
@@ -814,7 +805,7 @@ export default function Page() {
                   >
                     <div style={{ flex: 1, minWidth: 160 }}>
                       <div style={{ fontSize: 13 }}>{p.name || p.crm}</div>
-                      <div style={{ fontSize: 11, color: BRAND.sub }}>
+                      <div className="ov-hint">
                         {p.crm}
                         {" · "}
                         <span style={{ color: scheduled ? BRAND.green : BRAND.amber }}>
@@ -830,7 +821,7 @@ export default function Page() {
                         border: `1px solid ${BRAND.line}`,
                         background: BRAND.bg,
                         color: BRAND.sub,
-                        borderRadius: 6,
+                        borderRadius: 4,
                         padding: "4px 8px",
                         fontSize: 12,
                         cursor: "pointer",
@@ -855,7 +846,7 @@ export default function Page() {
             fontSize: 11,
             fontWeight: 600,
             letterSpacing: "0.12em",
-            color: BRAND.blue,
+            color: BRAND.green,
           }}
         >
           BY LYPHEX
@@ -888,7 +879,7 @@ function HandoverNote({ awaiting, unordered }) {
         <span>
           <strong style={{ color: BRAND.ink }}>{awaiting.length}</strong>{" "}
           {awaiting.length === 1 ? "project" : "projects"} awaiting a date ·{" "}
-          <a href="/board" style={{ color: BRAND.blue }}>
+          <a href="/board" style={{ color: BRAND.green }}>
             view
           </a>
         </span>
@@ -897,7 +888,7 @@ function HandoverNote({ awaiting, unordered }) {
         <span>
           <strong style={{ color: BRAND.ink }}>{unordered.length}</strong> material{" "}
           {unordered.length === 1 ? "order" : "orders"} not yet placed ·{" "}
-          <a href="/materials" style={{ color: BRAND.blue }}>
+          <a href="/materials" style={{ color: BRAND.green }}>
             view
           </a>
         </span>
@@ -944,9 +935,9 @@ function AsanaFlag({ check }) {
 
 function Stat({ label, value, suffix = "", tone }) {
   return (
-    <div style={{ background: "#ffffff", border: "1px solid #e5e1d8", borderRadius: 10, padding: "14px 16px" }}>
+    <div style={{ background: "#ffffff", border: "1px solid #e5e1d8", borderRadius: 8, padding: "14px 16px" }}>
       <div style={{ fontSize: 12, color: "#6b6862", marginBottom: 4 }}>{label}</div>
-      <div style={{ fontSize: 24, fontWeight: 600, color: tone || "#1c1b19" }}>
+      <div className="ov-figure" style={{ color: tone || "var(--ink)" }}>
         {value}
         {suffix && <span style={{ fontSize: 13, color: "#6b6862", fontWeight: 400 }}>{suffix}</span>}
       </div>
@@ -969,30 +960,15 @@ function CopyLink({ link }) {
       window.prompt("Copy this client link:", link);
     }
   };
-  const btnStyle = {
-    border: "1px solid #e5e1d8",
-    background: "#ffffff",
-    color: "#004CFB",
-    borderRadius: 6,
-    padding: "4px 10px",
-    fontSize: 12,
-    cursor: "pointer",
-    fontFamily: "inherit",
-    whiteSpace: "nowrap",
-  };
   return (
     <div style={{ display: "flex", gap: 6 }}>
-      <button onClick={view} title={link} style={btnStyle}>
+      <button onClick={view} title={link} className="ov-btn">
         View
       </button>
       <button
         onClick={copy}
         title={link}
-        style={{
-          ...btnStyle,
-          background: copied ? "#e2efda" : "#ffffff",
-          color: copied ? "#3B6D11" : "#004CFB",
-        }}
+        className={`ov-btn${copied ? " ov-btn-done" : ""}`}
       >
         {copied ? "Copied" : "Copy"}
       </button>
