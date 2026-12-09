@@ -67,6 +67,15 @@ const VIEWS = [
   // it: raised here, and from that moment it's sitting in Outstanding with
   // everything else waiting to be ordered.
   { key: "preorders", label: "Pre-orders" },
+  // Called off. Mick, 9 December, about six lines of 23158-1: "they were
+  // ordered and aren't wanted now."
+  //
+  // Its own tab rather than a hidden state, because a cancelled line is
+  // still a thing that happened — a supplier was asked for something and
+  // has to be told otherwise, and the purchase order is still out there.
+  // Off the three working tabs so Alice's list is only live work, and here
+  // so nobody has to open a handover to find out what became of it.
+  { key: "cancelled", label: "Cancelled" },
 ];
 
 function fmtTime(iso) {
@@ -786,6 +795,79 @@ export default function MaterialsPage() {
     }
   }, [canEdit]);
 
+  /**
+   * Calling a line off, and putting it back.
+   *
+   * Its own writer rather than a patch through `setLine`, because it is not
+   * a step along the same road: it needs a reason, it is allowed in states
+   * where that route refuses, and it never touches the order. Nothing is
+   * deleted — the line keeps its PO, its dates and its history, and stops
+   * being part of what the job needs. See handovers/material-cancel.
+   */
+  /**
+   * The rows asking why, as `${jobId}:${lineId}` → the reason being typed.
+   *
+   * A row rather than a dialog: see cancelLine. Keyed the same way `pending`
+   * is, so the two line up on the same row.
+   */
+  const [cancelling, setCancelling] = useState({});
+
+  const cancelLine = useCallback(async (jobId, lineId, cancelling, why) => {
+    if (!canEdit) {
+      setActionError("This board is Alice's — you can see it, but not change it.");
+      return;
+    }
+    const current = firebaseConfigured() ? auth().currentUser : null;
+    if (!current) {
+      setActionError("Sign in first so this is recorded against your name.");
+      return;
+    }
+
+    /*
+      The reason comes from the box on the row, not from a dialog.
+
+      It was a window.prompt first, which is what the write-off on the stock
+      register uses — and it does not run at all in the desktop app's own
+      browser, where it throws "prompt() is not supported" and the click
+      does nothing. A dialog was the wrong home for it anyway: the reason is
+      the point of the whole feature, and a one-line modal is a poor place
+      to write the sentence somebody will read back in March.
+    */
+    const reason = cancelling ? String(why || "").trim() : "";
+    if (cancelling && !reason) {
+      setActionError("Say why it's being cancelled — the supplier may still have to be told.");
+      return;
+    }
+
+    const key = `${jobId}:${lineId}`;
+    setPending((p) => ({ ...p, [key]: true }));
+    setActionError(null);
+    try {
+      const idToken = await current.getIdToken();
+      const res = await fetch("/api/material-cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId, lineId, cancelled: cancelling, reason, idToken }),
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(errorText(json, "Couldn't cancel it"));
+      // Shut the box before the reload, so a successful cancel does not
+      // leave the row still asking why.
+      setCancelling((c) => {
+        const next = { ...c };
+        delete next[key];
+        return next;
+      });
+      // The route returns no materials, so the board reads the job again
+      // rather than guessing what the line now says.
+      await load();
+    } catch (e) {
+      setActionError(`Couldn't update ${jobId}. ${String(e.message || e)}`);
+    } finally {
+      setPending((p) => ({ ...p, [key]: false }));
+    }
+  }, [canEdit, load]);
+
   // Same moves on a pre-order: order it, date it, put the PO on. The record
   // lives in its own collection rather than inside a handover, because the
   // job it's for may not have been written yet — so it's a different endpoint,
@@ -1380,6 +1462,15 @@ export default function MaterialsPage() {
    */
   const bucketOf = (m) => {
     /**
+     * Called off, before anything else.
+     *
+     * A cancelled line has usually been ordered and may have part-arrived,
+     * so every test below would claim it and put it back on a working tab
+     * as something still to do. The handover app works the state out the
+     * same way and for the same reason — see `lineState` there.
+     */
+    if (effectiveState(m) === "cancelled") return "cancelled";
+    /**
      * "It's on the rack" is a claim, not a fact.
      *
      * Mitch writes a handover from what he expects to be there. Whether it
@@ -1430,6 +1521,7 @@ export default function MaterialsPage() {
     stockToConfirm: allLines.filter((m) => bucketOf(m) === "outstanding" && m.fromStock)
       .length,
     preorders: preOrderLines.length,
+    cancelled: allLines.filter((m) => bucketOf(m) === "cancelled").length,
   };
   // The Pre-orders tab has a list of its own below, so the shared table stands
   // down for it.
@@ -1641,6 +1733,8 @@ export default function MaterialsPage() {
                           : "order each one, then mark it Ordered"
                       : view === "ordered"
                         ? "placed, and waiting on the supplier — tick each one as it lands"
+                      : view === "cancelled"
+                        ? "called off — the purchase orders are still out there, so somebody may still have to tell the supplier"
                         : "the record: everything ordered in, and everything confirmed off the racks"
                   }`}
             </p>
@@ -2242,6 +2336,8 @@ export default function MaterialsPage() {
                 ? "Nothing left to order."
                 : view === "ordered"
                   ? "Nothing on order — everything's either still to buy or already in."
+                : view === "cancelled"
+                  ? "Nothing has been called off."
                   : "Nothing in yet — this fills up as material arrives and as stock is confirmed."}
           </p>
         )}
@@ -3123,7 +3219,12 @@ export default function MaterialsPage() {
                             Details
                           </button>
                         )}
-                        {!m.fromStock && canEdit && (
+                        {/* Nothing moves on a line that has been called off,
+                            so it is not offered an edit or a second PO. The
+                            route refuses both; the button would just be a
+                            click that produces an error message. Put it back
+                            first. */}
+                        {!m.fromStock && canEdit && state !== "cancelled" && (
                           <button
                             onClick={() => setEditLine(editLine === key ? null : key)}
                             title={
@@ -3595,7 +3696,148 @@ export default function MaterialsPage() {
                                 </button>
                               </>
                             )}
+                            {/* Called off, and the way back.
+
+                                A quiet link rather than a button, and last,
+                                because it is the rare one — it sits beside
+                                four things Alice does every day and should
+                                not compete with them for a glance.
+
+                                Not offered on a delivered line: the material
+                                is in the building and on the register, and
+                                the honest action there is a stock movement.
+                                The route refuses it as well. */}
+                            {state === "cancelled" ? (
+                              <button
+                                onClick={() => cancelLine(m.jobId, m.id, false)}
+                                disabled={busy}
+                                title={
+                                  m.cancelledReason
+                                    ? `Cancelled: ${m.cancelledReason}`
+                                    : "Put it back on Alice's list"
+                                }
+                                className="mt-btn" style={{ opacity: busy ? 0.6 : 1 }}
+                              >
+                                Put back
+                              </button>
+                            ) : (
+                              !done &&
+                              cancelling[key] === undefined && (
+                                <button
+                                  onClick={() =>
+                                    setCancelling((c) => ({ ...c, [key]: "" }))
+                                  }
+                                  disabled={busy}
+                                  title="Not wanted any more. Keeps the purchase order and the history, and takes it off this list."
+                                  style={{
+                                    border: "none",
+                                    background: "none",
+                                    color: BRAND.sub,
+                                    fontSize: 12,
+                                    fontFamily: "inherit",
+                                    textDecoration: "underline",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                    opacity: busy ? 0.6 : 1,
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                              )
+                            )}
                           </span>
+                        )}
+                        {/* Why — asked on the row, before anything happens.
+
+                            Required, and the Cancel button stays disabled
+                            until there is something in it: a line vanishing
+                            off Alice's board with no explanation is the thing
+                            this exists to prevent. Somebody still has to ring
+                            the supplier, and "the job changed" and "we ordered
+                            it twice" are two different phone calls. */}
+                        {cancelling[key] !== undefined && (
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: 6,
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              marginTop: 4,
+                            }}
+                          >
+                            <input
+                              value={cancelling[key]}
+                              autoFocus
+                              placeholder="Why is it not wanted?"
+                              onChange={(e) =>
+                                setCancelling((c) => ({ ...c, [key]: e.target.value }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && cancelling[key].trim()) {
+                                  cancelLine(m.jobId, m.id, true, cancelling[key]);
+                                }
+                                if (e.key === "Escape") {
+                                  setCancelling((c) => {
+                                    const next = { ...c };
+                                    delete next[key];
+                                    return next;
+                                  });
+                                }
+                              }}
+                              style={{
+                                flex: "1 1 220px",
+                                minWidth: 160,
+                                border: `1px solid ${BRAND.line}`,
+                                borderRadius: 5,
+                                padding: "3px 7px",
+                                fontSize: 12,
+                                fontFamily: "inherit",
+                              }}
+                            />
+                            <button
+                              onClick={() => cancelLine(m.jobId, m.id, true, cancelling[key])}
+                              disabled={busy || !cancelling[key].trim()}
+                              title={
+                                cancelling[key].trim()
+                                  ? "Nothing is deleted — it keeps its purchase order and its history, and comes off this list."
+                                  : "Say why first"
+                              }
+                              className="mt-btn"
+                              style={{
+                                background: BRAND.red,
+                                borderColor: BRAND.red,
+                                color: "#fff",
+                                opacity: busy || !cancelling[key].trim() ? 0.6 : 1,
+                              }}
+                            >
+                              Cancel it
+                            </button>
+                            <button
+                              onClick={() =>
+                                setCancelling((c) => {
+                                  const next = { ...c };
+                                  delete next[key];
+                                  return next;
+                                })
+                              }
+                              disabled={busy}
+                              className="mt-btn"
+                              style={{ opacity: busy ? 0.6 : 1 }}
+                            >
+                              Leave it
+                            </button>
+                          </div>
+                        )}
+                        {/* Why it was called off, against the line rather
+                            than buried in the handover's history. Whoever
+                            looks at this tab is usually asking exactly
+                            that. */}
+                        {state === "cancelled" && (
+                          <div style={{ fontSize: 11, color: BRAND.amber, marginTop: 2 }}>
+                            cancelled{m.cancelledAt ? ` ${fmtDay(m.cancelledAt)}` : ""}
+                            {m.cancelledBy ? ` · ${m.cancelledBy.split("@")[0]}` : ""}
+                            {m.cancelledReason ? ` · ${m.cancelledReason}` : ""}
+                          </div>
                         )}
                         {/* Who put it on order and when. It was in the record
                             all along; nobody could see it without opening the
