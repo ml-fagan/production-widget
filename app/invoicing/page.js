@@ -110,6 +110,13 @@ export default function InvoicingPage() {
   const canEdit = caps.invoicing;
   const [pending, setPending] = useState({});
   const [stored, setStored] = useState({});
+  /**
+   * Rows this board has re-snapshotted since its last fetch — see driftOf.
+   *
+   * Beside `stored` and cleared with it, because it is the same kind of
+   * thing: what we know that the last refresh does not.
+   */
+  const [resnapped, setResnapped] = useState({});
   const [shelf, setShelf] = useState([]);
   const [saving, setSaving] = useState(false);
   /**
@@ -214,6 +221,14 @@ export default function InvoicingPage() {
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Failed to load handovers");
       setData(json);
+      /*
+        A fetch carries the drift as it stands, so anything this board was
+        remembering about its own writes is spent. Cleared rather than left
+        to accumulate: a job that drifts AGAIN after a recharge has to be
+        able to say so, and a flag stuck on would have hidden it. See
+        driftOf.
+      */
+      setResnapped({});
       setError(null);
       // The jobs are what this page is for; an off-the-shelf list that can't
       // be reached shouldn't take them down with it.
@@ -282,9 +297,30 @@ export default function InvoicingPage() {
    * and the row still says so.
    */
   const rechargeOf = (h) => invoiceOf(h).recharge ?? null;
+  /**
+   * What has moved since the charge was taken — through the same door as
+   * everything else on this row.
+   *
+   * Mick, 14 December: "She clicks recharge, and it doesnt remove from her
+   * to charge folder. It is only when she refreshes the app that she can
+   * see its happened."
+   *
+   * Two things put a row on To charge, and only one of them was being read
+   * freshly. `recharge` comes through `invoiceOf`, which prefers the
+   * response to the write that just happened; drift came straight off the
+   * row the last refresh handed us. So recording a recharge cleared the
+   * first and left the second, the test still passed, and the row stayed
+   * exactly where it was until she reloaded.
+   *
+   * Recording a recharge takes a new snapshot of what is being billed, so
+   * the drift against it is empty from that moment. The route says when it
+   * has done that rather than this board inferring it — see `resnapped`
+   * there — because the rule for when a snapshot is retaken lives at the
+   * write and should not be guessed at by a screen.
+   */
+  const driftOf = (h) => (resnapped[h.jobId] ? [] : h.invoiceDrift ?? []);
   const rechargePending = (h) =>
-    stateOf(h) === "charged" &&
-    Boolean(rechargeOf(h) || (h.invoiceDrift ?? []).length > 0);
+    stateOf(h) === "charged" && Boolean(rechargeOf(h) || driftOf(h).length > 0);
 
   /**
    * `jobId` here is the row's id, which for a split job is 21398-1-2 — a
@@ -322,6 +358,8 @@ export default function InvoicingPage() {
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Update failed");
       setStored((s) => ({ ...s, [jobId]: json.invoice }));
+      /* The route re-snapshotted, so the drift it was carrying is spent. */
+      if (json.resnapped) setResnapped((r) => ({ ...r, [jobId]: true }));
     } catch (e) {
       setActionError(`Couldn't update ${jobId}. ${String(e.message || e)}`);
     } finally {
@@ -1274,11 +1312,11 @@ export default function InvoicingPage() {
                       Recharge — this one needs raising again
                     </strong>
                     {/* What moved, where the system could see it for itself. */}
-                    {(h.invoiceDrift ?? []).length > 0 && (
+                    {driftOf(h).length > 0 && (
                       <ul
                         style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12, color: BRAND.ink }}
                       >
-                        {h.invoiceDrift.slice(0, 8).map((row, i) => (
+                        {driftOf(h).slice(0, 8).map((row, i) => (
                           <li key={i}>
                             {row.kind === "added"
                               ? `${row.name} — added since, not on the invoice`
