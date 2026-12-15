@@ -45,6 +45,22 @@ function fmtStamp(iso) {
     : d.toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+/**
+ * How a face is textured — Laminex's surface finishes.
+ *
+ * Mick, 16 December: "on the handover, where you put in the finish. Can
+ * this be added to the material list instead and not on the handover?"
+ *
+ * It was a dropdown on every material line of every handover for a day,
+ * which asked the same question on every job and let two people answer it
+ * differently. Elegant Oak is Chalk whoever is ordering it, so it is said
+ * once, here, on the row Mitch already keeps.
+ *
+ * Blank is NA and means nobody has said — right for every row on this list
+ * today, and for everything that is not a pressed decorative board.
+ */
+const SURFACES = ["Chalk", "Natural", "Absolute Grain"];
+
 export default function MaterialListPage() {
   /**
    * Two lists, kept the same way by the same person.
@@ -75,9 +91,9 @@ export default function MaterialListPage() {
   const canEdit = caps.handover;
   const [saving, setSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
-  const [draft, setDraft] = useState({ finish: "", decor: "", supplier: "", note: "" });
+  const [draft, setDraft] = useState({ finish: "", decor: "", surface: "", supplier: "", note: "" });
   const [editId, setEditId] = useState(null);
-  const [edit, setEdit] = useState({ finish: "", decor: "", supplier: "", note: "" });
+  const [edit, setEdit] = useState({ finish: "", decor: "", surface: "", supplier: "", note: "" });
   const [showRetired, setShowRetired] = useState(false);
 
   useEffect(() => {
@@ -140,7 +156,7 @@ export default function MaterialListPage() {
   const shown = materials
     .filter((m) => (showRetired ? true : m.active))
     .filter(
-      (m) => !q || [m.finish, m.decor, m.supplier, m.note].join(" ").toLowerCase().includes(q)
+      (m) => !q || [m.finish, m.decor, m.surface, m.supplier, m.note].join(" ").toLowerCase().includes(q)
     );
   const retiredCount = materials.filter((m) => !m.active).length;
 
@@ -233,7 +249,7 @@ export default function MaterialListPage() {
             // list they were started on.
             setEditId(null);
             setShowAdd(false);
-            setDraft({ finish: "", decor: "", supplier: "", note: "" });
+            setDraft({ finish: "", decor: "", surface: "", supplier: "", note: "" });
           }}
         />
 
@@ -350,6 +366,28 @@ export default function MaterialListPage() {
                   />
                 </div>
               )}
+              {kind === "finish" && (
+                <div>
+                  <label
+                    className="ml-hint"
+                    title="Chalk, Natural or Absolute Grain. Part of what gets ordered — two surfaces of one finish are two products at the supplier."
+                  >
+                    Surface
+                  </label>
+                  <select
+                    className="ml-field"
+                    value={draft.surface}
+                    onChange={(e) => setDraft((d) => ({ ...d, surface: e.target.value }))}
+                  >
+                    <option value="">NA</option>
+                    {SURFACES.map((x) => (
+                      <option key={x} value={x}>
+                        {x}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="ml-hint">Supplier</label>
                 <input
@@ -374,7 +412,7 @@ export default function MaterialListPage() {
                 onClick={async () => {
                   const ok = await send({ action: "add", ...draft });
                   if (ok) {
-                    setDraft({ finish: "", decor: "", supplier: "", note: "" });
+                    setDraft({ finish: "", decor: "", surface: "", supplier: "", note: "" });
                     setShowAdd(false);
                   }
                 }}
@@ -446,6 +484,14 @@ export default function MaterialListPage() {
                       Decor
                     </th>
                   )}
+                  {kind === "finish" && (
+                    <th
+                      className="ml-th"
+                      title="Chalk, Natural or Absolute Grain. Said once here rather than on every handover."
+                    >
+                      Surface
+                    </th>
+                  )}
                   <th className="ml-th">Supplier</th>
                   <th className="ml-th">Note</th>
                   <th className="ml-th">Added</th>
@@ -485,6 +531,29 @@ export default function MaterialListPage() {
                             />
                           ) : (
                             m.decor || <span style={{ color: BRAND.sub }}>—</span>
+                          )}
+                        </td>
+                      )}
+                      {kind === "finish" && (
+                        <td className="ml-td">
+                          {editing ? (
+                            <select
+                              className="ml-field"
+                              value={edit.surface}
+                              onChange={(e) => setEdit((x) => ({ ...x, surface: e.target.value }))}
+                            >
+                              <option value="">NA</option>
+                              {SURFACES.map((x) => (
+                                <option key={x} value={x}>
+                                  {x}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            /* NA rather than a dash: a surface nobody has
+                               named is a real and common answer here, and
+                               it reads the same way the pickers do. */
+                            m.surface || <span style={{ color: BRAND.sub }}>NA</span>
                           )}
                         </td>
                       )}
@@ -546,7 +615,7 @@ export default function MaterialListPage() {
                               <button
                                 onClick={() => {
                                   setEditId(m.id);
-                                  setEdit({ finish: m.finish, decor: m.decor || "", supplier: m.supplier, note: m.note });
+                                  setEdit({ finish: m.finish, decor: m.decor || "", surface: m.surface || "", supplier: m.supplier, note: m.note });
                                 }}
                                 className="ml-btn" style={{ marginRight: 6 }}
                               >
