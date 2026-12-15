@@ -2570,6 +2570,11 @@ export default function MaterialsPage() {
                       </td>
                       <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 160 }}>
                         {finish || m.name || "—"}
+                        {/* The surface, where Mitch named one — see the
+                            ordering table above for why it travels. */}
+                        {m.surface && (
+                          <span style={{ color: BRAND.sub }}> · {m.surface}</span>
+                        )}
                         {substrate && (
                           <span style={{ color: BRAND.sub }}> on {substrate}</span>
                         )}
@@ -2929,6 +2934,35 @@ export default function MaterialsPage() {
                       </td>
                       <td className="mt-td" style={{ whiteSpace: "normal", minWidth: 140 }}>
                         {halves(m).finish || "—"}
+                        {/*
+                          How the face is textured — Chalk, Natural, Absolute
+                          Grain. Mick, 15 December: "It will need to go to the
+                          material order board for alice so she know when she
+                          is ordering." Two surfaces of one finish are two
+                          products with two codes at the supplier, so it sits
+                          with the name rather than in a column of its own.
+
+                          Shown only where Mitch has said. Printing "NA"
+                          against every line written before this existed would
+                          be a claim nobody made.
+                        */}
+                        {m.surface && (
+                          <span
+                            title="The surface finish Mitch asked for"
+                            style={{
+                              marginLeft: 5,
+                              fontSize: 11,
+                              color: BRAND.ink,
+                              background: "#efece4",
+                              border: `1px solid ${BRAND.line}`,
+                              borderRadius: 4,
+                              padding: "0 5px",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {m.surface}
+                          </span>
+                        )}
                         {/* Not a board off the material list — something to go
                             and find. Marked, because "ring around for this
                             one" is a different afternoon to "order this from
