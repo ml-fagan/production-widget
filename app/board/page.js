@@ -100,6 +100,28 @@ function fmtDay(value) {
   return d.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
 }
 
+/**
+ * The day a job is actually going out.
+ *
+ * Mick, 16 December: "if he changes the 'actual' date, it would superseed
+ * the commited and shold jump up the list of whats going out soonest.
+ * commited is whats told to the client, teh actual is whats happening."
+ *
+ * Two columns, two different facts. Committed is the promise — it is what
+ * the client was told and what the lead time and the late warnings are
+ * measured against, so it does not move when the floor does. Actual is
+ * Duncan's revised finish date: what is happening.
+ *
+ * This board is ordered by what is happening. It said "soonest out first"
+ * and sorted on the promise, so 19730-2 — committed 7 January, actual
+ * 17 December — sat below two jobs going out after it, on the board whose
+ * whole job is to say what is next.
+ *
+ * The same precedence the critical path already uses. Not `completedAt`:
+ * a job that has gone has left this board entirely.
+ */
+const outDate = (h) => h?.schedule?.actualDate || h?.schedule?.committedDate || "";
+
 export default function BoardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -357,8 +379,8 @@ export default function BoardPage() {
     // the bottom — they can't be ordered against dated work, and they're the
     // ones the count at the top of the page is pointing at.
     return matching.sort((a, b) => {
-      const x = a.schedule?.committedDate || "";
-      const y = b.schedule?.committedDate || "";
+      const x = outDate(a);
+      const y = outDate(b);
       if (!x && !y) return a.jobId.localeCompare(b.jobId);
       if (!x) return 1;
       if (!y) return -1;
@@ -382,7 +404,13 @@ export default function BoardPage() {
     [mergedRows]
   );
 
-  const undated = rows.filter((r) => !r.schedule?.committedDate).length;
+  /*
+    Jobs with no date at all, which is what the count at the top points at
+    and what the sort collects at the bottom. Through `outDate`, so a job
+    Duncan has given an actual to but not a commitment is not called
+    undated on the board that just put it in order.
+  */
+  const undated = rows.filter((r) => !outDate(r)).length;
   // Each board counts what is live on IT. A job on both is counted on both,
   // because it is two things to build.
   const streamCounts = {

@@ -49,6 +49,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  */
 const ROSTER = {
   "check-all.mjs": ["lib", "this file"],
+  "out-date-check.mjs": ["suite", "the schedule board is ordered by what is happening, not the promise"],
   "invoice-move-check.mjs": ["suite", "a recharged row leaves To charge without a refresh"],
   "jsx-comment-check.mjs": ["suite", "a comment rendering as text — the 1 December bug"],
   "split-asana-check.mjs": ["suite", "a load of a split job is checked on its own CRM"],
